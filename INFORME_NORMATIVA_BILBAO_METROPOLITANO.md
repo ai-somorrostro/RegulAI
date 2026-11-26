@@ -42,8 +42,21 @@ Recopilación de **PGOU, ordenanzas reguladoras y ordenanzas fiscales** para **B
 | Subcarpeta | Archivo | Temas que cubre | Fuente |
 |---|---|---|---|
 | `pgou/` | `BOB_2000_08_14_PGOU_Barakaldo_Aprobacion.pdf` | Anejo resumen de planeamiento urbanístico (7 págs.) | [Boletín Oficial de Bizkaia](https://www.bizkaia.eus) |
-| `ordenanzas_reguladoras/` | *(vacía)* | Pendiente de descarga manual | [Barakaldo.eus](https://www.barakaldo.eus) |
-| `ordenanzas_fiscales/` | *(vacía)* | Pendiente de descarga manual | [Barakaldo.eus](https://www.barakaldo.eus) |
+| `pgou/` | `PGOU_Tomo_II_Normas_Generales.pdf` | Tomo II: Normas Generales del PGOU (mod. enero 2023, 111 págs.) | [Barakaldo.eus PGOU](https://www.barakaldo.eus/portal/documents/75453/96b7211a-0c57-4e23-b051-478d882c714a) |
+| `pgou/` | `PGOU_Tomo_III_Normas_Edificacion_y_Usos.pdf` | Tomo III: Normas de Edificación y Usos del PGOU (mod. enero 2023, 199 págs.) | [Barakaldo.eus PGOU](https://www.barakaldo.eus/portal/documents/75453/9c3a6bee-7a23-4c9f-b855-8c0ab8027a96) |
+| `ordenanzas_reguladoras/` | `Ordenanza_Vallas_Carteleras_Publicitarias.pdf` | Publicidad exterior: vallas, carteleras, monopostes y monolitos (13 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_reguladoras/` | `Ordenanzas_Proteccion_Medioambiental_Ruidos.pdf` | Protección medioambiental y ruidos (3 págs.) *(requiere OCR)* | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_reguladoras/` | `Ordenanza_Establecimientos_Hosteleria.pdf` | Establecimientos de hostelería y asimilados (128 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_reguladoras/` | `Ordenanza_Accesibilidad_Edificios.pdf` | Mejora de condiciones de accesibilidad en edificios (14 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_reguladoras/` | `Ordenanza_Terrazas_y_Veladores.pdf` | Terrazas y veladores en vía pública (74 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_reguladoras/` | `Ordenanza_Limpieza_Viaria.pdf` | Limpieza viaria (96 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=593#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_01_General_Gestion_Inspeccion_2026.pdf` | Ordenanza fiscal general de gestión e inspección (2026, 12 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_06_ICIO_2026.pdf` | Impuesto sobre Construcciones, Instalaciones y Obras (2026, 7 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_07_Dominio_Publico_2026.pdf` | Tasa por utilización privativa / dominio público municipal (2026, 4 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_07_Dominio_Publico_Anexo_2026.pdf` | Anexo de tarifas de dominio público (2026, 17 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_10_Licencias_Apertura_2026.pdf` | Tasa por licencia de apertura de establecimientos (2026, 4 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_11_Control_Actividades_2026.pdf` | Tasa por control administrativo de actividades e instalaciones (2026, 5 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
+| `ordenanzas_fiscales/` | `Ordenanza_Fiscal_12_Servicios_Urbanisticos_2026.pdf` | Tasa por prestación de servicios urbanísticos y medioambientales (2026, 10 págs.) | [SIBAE Barakaldo](https://www.barakaldo.eus/OficinaVirtualBarakaldo/tramites/accesoOpendata.do?id=562#lang=es_es) |
 
 ### Enlaces clave para consulta / descarga adicional
 - **Portal de Planeamiento y Revisión del PGOU:** [Urbanismo y Planeamiento — Barakaldo](https://www.barakaldo.eus/portal/web/planeamiento-y-gestion/planeamiento-y-gestion)
