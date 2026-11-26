@@ -1,6 +1,6 @@
 # Normativa Urbanística y Ordenanzas — Gran Bilbao y Zona Minera (5 Municipios)
 
-Recopilación de **PGOU, ordenanzas reguladoras y ordenanzas fiscales** para **Bilbao, Barakaldo, Portugalete, Basauri y Muskiz**, organizada bajo la estructura unificada `data/<municipio>/` en tres subcarpetas (`pgou/`, `ordenanzas_reguladoras/`, `ordenanzas_fiscales/`) y alineada con los 4 ejes de **RegulAI**:
+Recopilación de **PGOU, ordenanzas reguladoras, ordenanzas fiscales y normativa superior** para **Bilbao, Barakaldo, Portugalete, Basauri y Muskiz**, organizada bajo `data/<municipio>/` (`pgou/`, `ordenanzas_reguladoras/`, `ordenanzas_fiscales/`) y `data/superior/` (`estatal/`, `autonomica/`), alineada con los 4 ejes de **RegulAI**:
 1. **Estética** (fachadas, rótulos, publicidad exterior, paisaje urbano, aire acondicionado)
 2. **Antenas y Telecomunicaciones** (estaciones base, telefonía móvil, radiocomunicación)
 3. **Construcción de Edificios** (edificabilidad, alturas, usos, licencias, accesibilidad, urbanización, ICIO)
@@ -133,3 +133,16 @@ Recopilación de **PGOU, ordenanzas reguladoras y ordenanzas fiscales** para **B
 | `ordenanzas_fiscales/` | `9.- ORDENANZA FISCAL MUNICIPAL REGULADORA DE LAS TASAS POR UTILIZACIÓN PRIVATIVA O APROVECHAMIENTO ESPECIAL DEL DOMINIO PÚBLICO 2026.pdf` | Tasas por terrazas, puestos/barracas, vados y dominio público (2026) | Ayuntamiento de Muskiz |
 
 > **Nota para RAG (escalado jerárquico):** Muskiz carece de ordenanzas locales específicas de *Antenas/Telecomunicaciones* y *Publicidad Exterior*, lo que permite validar el escalado automático hacia normativa foral, autonómica y estatal.
+
+---
+
+## 6. Normativa Superior (Estatal y Autonómica)
+
+- **Carpeta local:** `data/superior/`
+
+### Documentos descargados
+| Subcarpeta | Archivo | Temas que cubre | Fuente |
+|---|---|---|---|
+| `estatal/` | `Ley_11_2022_General_Telecomunicaciones.pdf` | Ley 11/2022, de 28 de junio, General de Telecomunicaciones (147 págs., texto consolidado) | [BOE-A-2022-10757](https://www.boe.es/buscar/pdf/2022/BOE-A-2022-10757-consolidado.pdf) |
+| `autonomica/` | `Ley_2_2006_Suelo_y_Urbanismo_Pais_Vasco.pdf` | Ley 2/2006, de 30 de junio, de Suelo y Urbanismo del País Vasco (125 págs., texto consolidado) | [BOE-A-2011-17400](https://www.boe.es/buscar/pdf/2011/BOE-A-2011-17400-consolidado.pdf) |
+| `autonomica/` | `Ley_10_2015_Espectaculos_Publicos_Pais_Vasco.pdf` | Ley 10/2015, de 23 de diciembre, de Espectáculos Públicos y Actividades Recreativas (43 págs., texto consolidado) | [BOE-A-2016-729](https://www.boe.es/buscar/pdf/2016/BOE-A-2016-729-consolidado.pdf) |
