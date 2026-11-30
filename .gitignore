@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+!.env.cluster.example
+*.p12
+*.crt
+*.key
+.venv/
+venv/
+__pycache__/
+*.pyc
