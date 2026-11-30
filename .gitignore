@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!.env.cluster.example
 *.p12
 *.crt
 *.key

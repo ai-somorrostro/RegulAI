@@ -1,0 +1,12 @@
+server.port: 5601
+server.host: "0.0.0.0"
+server.name: "g3-logstash-kibana"
+elasticsearch.hosts: ["https://192.168.136.233:9200", "https://192.168.136.246:9200", "https://192.168.136.186:9200"]
+elasticsearch.username: "kibana_system"
+elasticsearch.password: "${ES_KIBANA_SYSTEM_PASSWORD}"
+elasticsearch.ssl.certificateAuthorities: ["/etc/kibana/certs/ca.crt"]
+i18n.locale: "es-ES"
+
+xpack.encryptedSavedObjects.encryptionKey: "${KIBANA_ENCRYPTION_KEY_SAVED_OBJECTS}"
+xpack.reporting.encryptionKey: "${KIBANA_ENCRYPTION_KEY_REPORTING}"
+xpack.security.encryptionKey: "${KIBANA_ENCRYPTION_KEY_SECURITY}"
