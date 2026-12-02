@@ -16,7 +16,7 @@
       "problemMatcher": []
     },
     {
-      "label": "RegulAI: API (bloque 2)",
+      "label": "RegulAI: API y Web (8088)",
       "type": "shell",
       "command": "/opt/regulai/venv/bin/python",
       "args": [
