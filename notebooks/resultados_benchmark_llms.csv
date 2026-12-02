@@ -1,0 +1,4 @@
+modelo,carga_s,latencia_media_s,tokens_por_seg,citas_correctas,no_alucina_trampa
+Qwen/Qwen3.5-9B,195.29,1.11,172.5,6/7,true
+Qwen/Qwen3.5-35B-A3B-GPTQ-Int4,244.13,2.88,69.2,7/7,true
+gghfez/Mistral-Small-3.2-24B-Instruct-hf-AWQ,136.37,2.25,70.4,5/7,true
