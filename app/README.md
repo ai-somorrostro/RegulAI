@@ -112,7 +112,7 @@ en este bloque; no se encontró un contrato BDA anterior en el repositorio.
 Con vLLM activo, usar la tarea **RegulAI: API (bloque 2)** o:
 
 ```bash
-/opt/regulai/venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8088
+/opt/regulai/venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8089
 ```
 
 También se pueden ejecutar como servicios temporales del usuario, independientes
@@ -124,14 +124,15 @@ systemd-run --user --unit=regulai-vllm --collect \
   /opt/regulai/venv/bin/python -m scripts.serve_vllm
 systemd-run --user --unit=regulai-api --collect \
   --property=WorkingDirectory="$PWD" \
-  /opt/regulai/venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8088
+  /opt/regulai/venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8089
 journalctl --user -u regulai-api -u regulai-vllm -n 40 --no-pager
 # Para detenerlos:
 systemctl --user stop regulai-api regulai-vllm
 ```
 
-Swagger: <http://127.0.0.1:8088/docs>. Desde otro equipo, reenviar el puerto 8088
-con VS Code o SSH. La API queda vinculada a localhost para la demo local.
+La aplicación sirve la web y la API en el puerto remoto `8089`. En Antigravity,
+reenviar el puerto remoto `8089` al puerto local `8088`; así se abre la web en
+`http://127.0.0.1:8088/` y Swagger en `http://127.0.0.1:8088/docs`.
 
 ```bash
 curl http://127.0.0.1:8088/health

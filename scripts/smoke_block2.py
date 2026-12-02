@@ -15,7 +15,7 @@ def main():
     s = get_settings()
     env = {**dotenv_values(ROOT / '.env.cluster'), **os.environ}
     session = str(uuid4())
-    with httpx.Client(base_url='http://127.0.0.1:8088', timeout=600) as http, Elasticsearch(
+    with httpx.Client(base_url='http://127.0.0.1:8089', timeout=600) as http, Elasticsearch(
         [h.strip() for h in s.es_hosts.split(',')], ca_certs=s.es_ca,
         basic_auth=(env.get('ES_ELASTIC_USER', 'elastic'), env['ES_ELASTIC_PASSWORD']),
         request_timeout=30,

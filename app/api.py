@@ -1,4 +1,4 @@
-"""API REST e historial v1. Ejecutar: python -m uvicorn app.api:app --port 8088."""
+"""API REST e historial v1. Ejecutar: python -m uvicorn app.api:app --port 8089."""
 from datetime import datetime, timezone
 from time import perf_counter
 from typing import Literal

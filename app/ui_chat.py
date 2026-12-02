@@ -822,7 +822,7 @@ def render_chat_html(api_base: str = '') -> str:
     return _HTML_TEMPLATE.replace('__API_BASE__', json.dumps(api_base))
 
 
-def create_standalone_app(api_base: str = 'http://127.0.0.1:8088') -> FastAPI:
+def create_standalone_app(api_base: str = 'http://127.0.0.1:8089') -> FastAPI:
     """App independiente por si se ejecuta la UI en otro puerto."""
     ui = FastAPI(title='RegulAI UI', docs_url=None, redoc_url=None)
 
@@ -835,4 +835,4 @@ def create_standalone_app(api_base: str = 'http://127.0.0.1:8088') -> FastAPI:
 
 if __name__ == '__main__':
     import uvicorn
-    uvicorn.run(create_standalone_app(), host='127.0.0.1', port=8089)
+    uvicorn.run(create_standalone_app(), host='127.0.0.1', port=8088)
