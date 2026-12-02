@@ -23,11 +23,14 @@ Asistente RAG agéntico sobre normativa municipal de Bizkaia.
    ```bash
    /opt/regulai/venv/bin/python -m scripts.setup_history
    ```
-3. Arrancar todo con un único comando (idempotente: si ya está encendido, no abre duplicados):
+3. Arrancar todo (no duplica procesos si ya está encendido):
    ```bash
-   bash scripts/regulai.sh start
+   ./scripts/abrir.sh
    ```
-   Otros comandos útiles: `bash scripts/regulai.sh status`, `bash scripts/regulai.sh logs`, `bash scripts/regulai.sh stop`.
+   Para apagarlo todo:
+   ```bash
+   ./scripts/cerrar.sh
+   ```
 4. Desde tu PC Windows, abrir túnel SSH y entrar en `http://127.0.0.1:8088/`:
    ```powershell
    ssh -i $HOME\.ssh\id_ed25519 -p 2203 -L 8088:127.0.0.1:8088 -N g3@192.168.136.227
