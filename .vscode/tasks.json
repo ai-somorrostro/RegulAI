@@ -5,8 +5,32 @@
       "label": "RegulAI: vLLM (bloque 1)",
       "type": "shell",
       "command": "/opt/regulai/venv/bin/python",
-      "args": ["-m", "scripts.serve_vllm"],
-      "options": {"cwd": "${workspaceFolder}"},
+      "args": [
+        "-m",
+        "scripts.serve_vllm"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "RegulAI: API y Web (8088)",
+      "type": "shell",
+      "command": "/opt/regulai/venv/bin/python",
+      "args": [
+        "-m",
+        "uvicorn",
+        "app.api:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8088"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "isBackground": true,
       "problemMatcher": []
     }
