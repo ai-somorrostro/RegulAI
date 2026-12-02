@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / '.env.cluster', extra='ignore')
     es_hosts: str
     es_api_key_app: SecretStr
+    es_api_key_history: SecretStr | None = None
+    llm_timeout: int = Field(default=120, ge=1, le=300)
     es_ca: str = '/etc/regulai/ca.crt'
     es_index: str = 'regulai-articulos'
     pg_host: str
@@ -59,7 +61,7 @@ def get_llm():
     from openai import OpenAI
     s = get_settings()
     return OpenAI(base_url=s.vllm_base_url, api_key=s.vllm_api_key.get_secret_value(),
-                  timeout=s.request_timeout, max_retries=0)
+                  timeout=s.llm_timeout, max_retries=0)
 
 
 @lru_cache
@@ -82,3 +84,14 @@ def embed_query(question):
             'Instruct: Dada una consulta normativa, recupera el artículo legal relevante\nQuery: ' + question,
             normalize_embeddings=True,
         ).tolist()
+
+
+@lru_cache
+def get_history_es():
+    from elasticsearch import Elasticsearch
+    s = get_settings()
+    if not s.es_api_key_history:
+        raise RuntimeError('ES_API_KEY_HISTORY no configurada')
+    return Elasticsearch([h.strip() for h in s.es_hosts.split(',') if h.strip()],
+                         api_key=s.es_api_key_history.get_secret_value(), ca_certs=s.es_ca,
+                         request_timeout=s.request_timeout, max_retries=0)
