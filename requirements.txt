@@ -1,0 +1,5 @@
+elasticsearch>=8.19,<9
+psycopg[binary]>=3.2,<4
+pydantic-settings>=2.7,<3
+openai>=3.61,<4
+sentence-transformers>=6.3,<7

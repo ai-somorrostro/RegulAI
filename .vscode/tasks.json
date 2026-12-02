@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RegulAI: vLLM (bloque 1)",
+      "type": "shell",
+      "command": "/opt/regulai/venv/bin/python",
+      "args": ["-m", "scripts.serve_vllm"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
