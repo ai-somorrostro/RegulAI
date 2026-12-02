@@ -23,15 +23,12 @@ Asistente RAG agéntico sobre normativa municipal de Bizkaia.
    ```bash
    /opt/regulai/venv/bin/python -m scripts.setup_history
    ```
-3. Arrancar `vLLM` (terminal 1):
+3. Arrancar todo con un único comando (idempotente: si ya está encendido, no abre duplicados):
    ```bash
-   /opt/regulai/venv/bin/python -m scripts.serve_vllm
+   bash scripts/regulai.sh start
    ```
-4. Arrancar API + Web (terminal 2):
-   ```bash
-   /opt/regulai/venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8088
-   ```
-5. Desde tu PC Windows, abrir túnel SSH y entrar en `http://127.0.0.1:8088/`:
+   Otros comandos útiles: `bash scripts/regulai.sh status`, `bash scripts/regulai.sh logs`, `bash scripts/regulai.sh stop`.
+4. Desde tu PC Windows, abrir túnel SSH y entrar en `http://127.0.0.1:8088/`:
    ```powershell
-   ssh -i $HOME\.ssh\id_ed25519 -p 2203 -L 8088:127.0.0.1:8088 g3@192.168.136.227
+   ssh -i $HOME\.ssh\id_ed25519 -p 2203 -L 8088:127.0.0.1:8088 -N g3@192.168.136.227
    ```
