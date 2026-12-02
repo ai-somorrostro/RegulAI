@@ -5,12 +5,13 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import Field, field_validator
 
 from app.agent import Fuente, Resultado, StrictModel, Traza, run_agent
 from app.config import get_es, get_history_es, get_llm, get_pg, get_settings
 from app.tools_es import normalizar
+from app.ui_chat import render_chat_html
 
 app = FastAPI(title='RegulAI', version='0.2.0', description='Agente RAG con fuentes del catálogo y traza de herramientas.')
 Municipio = Literal['bilbao', 'barakaldo', 'basauri', 'portugalete', 'muskiz', 'general']
@@ -113,6 +114,11 @@ def execute(request, endpoint):
         raise HTTPException(503, detail={'codigo': error, 'consulta_id': str(query_id)})
     return Respuesta(**result.model_dump(), consulta_id=query_id, sesion_id=request.sesion_id,
                      historial_guardado=True)
+
+
+@app.get('/', response_class=HTMLResponse, include_in_schema=False)
+def ui_index():
+    return HTMLResponse(render_chat_html(api_base=''))
 
 
 @app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
