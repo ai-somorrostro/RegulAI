@@ -420,7 +420,22 @@
         const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await r.json();
         wait.remove();
-        const replyText = !r.ok ? ('Error ' + r.status + ': ' + JSON.stringify(data.detail || data)) : (data.respuesta || '(Sin respuesta)');
+        let replyText = data.respuesta || '(Sin respuesta)';
+        if (!r.ok) {
+          replyText = 'Error ' + r.status + ': ' + JSON.stringify(data.detail || data);
+          if (r.status === 503) {
+            try {
+              const h = await fetch('/health').then(res => res.json());
+              const s = h.servicios || {};
+              if (s.vllm === false) {
+                replyText = 'El modelo (vLLM) todavía está cargando en la GPU. Espera un momento y vuelve a intentarlo.';
+              } else {
+                const caidos = Object.keys(s).filter(k => s[k] === false);
+                if (caidos.length) replyText = 'Servicio aún iniciándose o no disponible: ' + caidos.join(', ') + '.';
+              }
+            } catch {}
+          }
+        }
         const replyData = r.ok ? data : null;
         addMsg(replyText, 'bot', replyData);
         active.messages.push({ who: 'bot', text: replyText, data: replyData });
