@@ -357,7 +357,9 @@
         const r = await fetch('/preguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await r.json();
         wait.remove();
-        const replyText = !r.ok ? ('Error ' + r.status + ': ' + JSON.stringify(data.detail || data)) : (data.respuesta || '(Sin respuesta)');
+        const historyWarning = r.ok && data.historial_guardado === false
+          ? 'Aviso: la respuesta se generó, pero no se pudo guardar en el historial.\n\n' : '';
+        const replyText = !r.ok ? ('Error ' + r.status + ': ' + JSON.stringify(data.detail || data)) : (historyWarning + (data.respuesta || '(Sin respuesta)'));
         const replyData = r.ok ? data : null;
         addMsg(replyText, 'bot', replyData);
         active.messages.push({ who: 'bot', text: replyText, data: replyData });
