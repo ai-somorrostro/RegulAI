@@ -37,15 +37,39 @@ def normalizar(value):
                    if not unicodedata.combining(c))
 
 
-def fusion_rrf(*rankings, size=6):
+def fusion_rrf(*rankings, size=6, max_per_document=2):
     scores, docs = {}, {}
     for ranking in rankings:
         for rank, hit in enumerate(ranking, 1):
             key = hit['_id']
             docs[key] = hit['_source']
             scores[key] = scores.get(key, 0) + 1 / (60 + rank)
+
+    ranked = sorted(scores, key=lambda k: (-scores[k], k))
+    # Diversifica cerca de los primeros resultados, sin promover hits muy inferiores.
+    candidate_window = ranked[:max(size, size * 3)]
+    selected, counts = [], {}
+    for key in candidate_window:
+        doc = docs[key]
+        document_id = doc.get('norma_id') or doc.get('titulo_norma') or key
+        if counts.get(document_id, 0) >= max_per_document:
+            continue
+        selected.append(key)
+        counts[document_id] = counts.get(document_id, 0) + 1
+        if len(selected) == size:
+            break
+
+    # Si hay pocas normas distintas, completa el tamaño con los mejores fragmentos restantes.
+    if len(selected) < size:
+        selected_ids = set(selected)
+        for key in candidate_window:
+            if key not in selected_ids:
+                selected.append(key)
+                if len(selected) == size:
+                    break
+
     result = []
-    for key in sorted(scores, key=lambda k: (-scores[k], k))[:size]:
+    for key in selected:
         doc = dict(docs[key])
         doc['fragmento'] = doc.pop('texto', '')
         doc['score'] = scores[key]
