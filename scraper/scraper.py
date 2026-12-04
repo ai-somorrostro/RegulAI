@@ -3,12 +3,14 @@ Sirve para vigilar fuentes normativas web, evitar descargas duplicadas y prepara
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import sqlite3
 import time
 import unicodedata
 import uuid
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlparse
@@ -21,6 +23,7 @@ RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 RUTA_FUENTES = Path(__file__).resolve().parent / "fuentes.yaml"
 RUTA_DB = Path(__file__).resolve().parent / "state.db"
 RUTA_RAW = RAIZ_PROYECTO / "data" / "raw"
+RUTA_GEO = RAIZ_PROYECTO / "data" / "geo"
 RUTA_LOGS_DEFECTO = RAIZ_PROYECTO / "logs"
 
 EVENTOS_VALIDOS = {
@@ -475,11 +478,192 @@ def listar_documentos_web(
     return list(documentos.values())
 
 
-def _nombre_archivo_seguro(url: str, carpeta_destino: Path) -> Path:
+def listar_boletin_bopv(
+    client: httpx.Client,
+    fuente: dict,
+    cfg: dict,
+    palabras_globales: list[str],
+    cache_robots: dict,
+    dominio_ts: dict[str, float],
+    run_id: str,
+    contadores: dict[str, int],
+    log_dir: Path | None = None,
+) -> list[dict]:
+    """Lee el RSS del último BOPV y filtra solo metadatos normativos sin datos personales."""
+    source_id = fuente["id"]
+    municipio = fuente["municipio"]
+    url = fuente["url_inicio"]
+    user_agent = obtener_user_agent(cfg)
+    espera_s = float(cfg.get("espera_minima_s", 3.0))
+    timeout_s = float(fuente.get("timeout_s", cfg.get("timeout_s", 20)))
+    reintentos = int(cfg.get("max_reintentos", 3))
+
+    permitido, _ = comprobar_robots(
+        client, url, user_agent, cache_robots, dominio_ts,
+        espera_s, timeout_s, run_id, source_id, municipio, log_dir=log_dir,
+    )
+    if not permitido:
+        return []
+
+    resp, dur_ms, err = peticion_cortes(
+        client, url, dominio_ts, espera_s=espera_s, timeout_s=timeout_s,
+        max_reintentos=reintentos, contadores=contadores,
+    )
+    if err or resp is None or resp.status_code >= 400:
+        escribir_log(
+            "ERROR", run_id, source_id, municipio, "fetch_error",
+            log_dir=log_dir, url=url, status=(resp.status_code if resp else None),
+            duration_ms=dur_ms, msg=err or "Error leyendo RSS BOPV",
+        )
+        return []
+
+    escribir_log(
+        "INFO", run_id, source_id, municipio, "fetch_ok",
+        log_dir=log_dir, url=url, status=resp.status_code,
+        bytes_descargados=len(resp.content), duration_ms=dur_ms,
+        msg="RSS BOPV descargado",
+    )
+
+    root = ET.fromstring(resp.content)
+    boletin_titulo = (root.findtext("./channel/title") or "").strip()
+    excluidas = [normalizar_texto(p) for p in fuente.get("excluir_palabras", [])]
+    documentos: list[dict] = []
+
+    for item in root.findall("./channel/item"):
+        titulo = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        pub_date = (item.findtext("pubDate") or "").strip()
+        if not titulo or not link:
+            continue
+
+        norm_titulo = normalizar_texto(titulo)
+        if any(exc in norm_titulo for exc in excluidas):
+            continue
+
+        coincidencias = detectar_palabras_clave(
+            titulo, palabras_globales, fuente.get("palabras_clave"),
+        )
+        if not coincidencias:
+            continue
+
+        doc_id = Path(unquote(urlparse(link).path)).stem or hashlib.sha256(link.encode()).hexdigest()[:10]
+        resumen_meta = {
+            "boletin": boletin_titulo,
+            "titulo": titulo,
+            "url": link,
+            "fecha_publicacion": pub_date,
+            "palabras_clave": coincidencias,
+        }
+        documentos.append({
+            "titulo": titulo,
+            "url": link,
+            "fecha_publicacion": pub_date,
+            "nombre_archivo": f"{doc_id}.json",
+            "contenido_json": resumen_meta,
+            "palabras_clave": coincidencias,
+        })
+
+    return documentos
+
+
+def listar_geodatos(fuente: dict) -> list[dict]:
+    """Devuelve la lista de recursos geográficos directos configurados para la fuente."""
+    urls = [fuente["url_inicio"]] + list(fuente.get("urls_extra", []))
+    crs = fuente.get("crs", "EPSG:25830")
+    documentos: list[dict] = []
+    for url in urls:
+        parsed = urlparse(url)
+        nombre = Path(unquote(parsed.path)).name or "recurso"
+        if "GetCapabilities" in url:
+            servicio = "wfs" if "WFS" in url.upper() else "wms"
+            partes = [p for p in parsed.path.strip("/").split("/") if p]
+            base_ogc = partes[-2] if len(partes) >= 2 else (partes[-1] if partes else "ogc")
+            nombre = f"{base_ogc}_{servicio}_capabilities.xml"
+        documentos.append({
+            "titulo": f"{fuente['id']} ({crs}): {nombre}",
+            "url": url,
+            "fecha_publicacion": "",
+            "nombre_archivo": nombre,
+        })
+    return documentos
+
+
+def listar_geodatos_ckan(
+    client: httpx.Client,
+    fuente: dict,
+    cfg: dict,
+    cache_robots: dict,
+    dominio_ts: dict[str, float],
+    run_id: str,
+    contadores: dict[str, int],
+    log_dir: Path | None = None,
+) -> list[dict]:
+    """Consulta la API CKAN de OpenDataBizkaia y lista los recursos descargables."""
+    source_id = fuente["id"]
+    municipio = fuente["municipio"]
+    api_base = fuente["url_inicio"]
+    crs = fuente.get("crs", "EPSG:25830")
+    user_agent = obtener_user_agent(cfg)
+    espera_s = float(cfg.get("espera_minima_s", 3.0))
+    timeout_s = float(fuente.get("timeout_s", cfg.get("timeout_s", 20)))
+    reintentos = int(cfg.get("max_reintentos", 3))
+
+    documentos: list[dict] = []
+    for dataset_id in fuente.get("datasets", []):
+        if contadores["peticiones"] >= contadores["max_peticiones"]:
+            break
+        url_api = f"{api_base}?id={dataset_id}"
+        permitido, _ = comprobar_robots(
+            client, url_api, user_agent, cache_robots, dominio_ts,
+            espera_s, timeout_s, run_id, source_id, municipio, log_dir=log_dir,
+        )
+        if not permitido:
+            continue
+
+        resp, dur_ms, err = peticion_cortes(
+            client, url_api, dominio_ts, espera_s=espera_s, timeout_s=timeout_s,
+            max_reintentos=reintentos, contadores=contadores,
+        )
+        if err or resp is None or resp.status_code >= 400:
+            escribir_log(
+                "ERROR", run_id, source_id, municipio, "fetch_error",
+                log_dir=log_dir, url=url_api, status=(resp.status_code if resp else None),
+                duration_ms=dur_ms, msg=err or f"Error CKAN {dataset_id}",
+            )
+            continue
+
+        recursos = resp.json().get("result", {}).get("resources", [])
+        escribir_log(
+            "INFO", run_id, source_id, municipio, "fetch_ok",
+            log_dir=log_dir, url=url_api, status=resp.status_code,
+            bytes_descargados=len(resp.content), duration_ms=dur_ms,
+            items=len(recursos), msg=f"Dataset CKAN {dataset_id}",
+        )
+        for rec in recursos:
+            rec_url = (rec.get("url") or "").strip()
+            if not rec_url:
+                continue
+            nombre = (rec.get("name") or Path(unquote(urlparse(rec_url).path)).name or dataset_id).strip()
+            fmt = (rec.get("format") or "").lower()
+            if "." not in nombre:
+                ext = ".csv" if "csv" in fmt else (".zip" if "zip" in fmt else "")
+                nombre += ext
+            documentos.append({
+                "titulo": f"{dataset_id} ({crs}): {nombre}",
+                "url": rec_url,
+                "fecha_publicacion": (rec.get("last_modified") or "")[:10],
+                "nombre_archivo": f"{dataset_id}__{nombre}",
+            })
+    return documentos
+
+
+def _nombre_archivo_seguro(
+    url: str, carpeta_destino: Path, nombre_preferido: str | None = None,
+) -> Path:
     """Genera una ruta de destino segura y evita colisiones de nombre entre URLs."""
-    nombre_raw = Path(unquote(urlparse(url).path)).name or "documento.pdf"
+    nombre_raw = nombre_preferido or Path(unquote(urlparse(url).path)).name or "documento.pdf"
     nombre_limpio = re.sub(r"[^A-Za-z0-9._-]+", "_", nombre_raw).strip("_")
-    if not nombre_limpio.lower().endswith(".pdf"):
+    if "." not in nombre_limpio:
         nombre_limpio += ".pdf"
     ruta = carpeta_destino / nombre_limpio
     if ruta.exists():
@@ -530,35 +714,44 @@ def procesar_documento(
     contadores: dict[str, int],
     dry_run: bool = False,
     base_raw: Path = RUTA_RAW,
+    base_geo: Path = RUTA_GEO,
     log_dir: Path | None = None,
 ) -> dict | None:
     """Filtra por relevancia, verifica ETag/SHA-256, descarga si procede y devuelve evento."""
     source_id = fuente["id"]
     municipio = fuente["municipio"]
+    tipo_fuente = fuente.get("tipo", "")
+    es_geodato = tipo_fuente.startswith("geodatos")
     url = doc["url"]
     titulo = doc["titulo"]
 
-    nombre_archivo = unquote(Path(urlparse(url).path).name)
-    coincidencias = detectar_palabras_clave(
-        f"{titulo} {nombre_archivo}",
-        palabras_globales,
-        fuente.get("palabras_clave"),
-        excluir_municipios=(fuente.get("tipo") == "web_municipal"),
-    )
-    if not coincidencias:
-        return None
+    nombre_archivo = doc.get("nombre_archivo") or unquote(Path(urlparse(url).path).name)
+    if es_geodato:
+        coincidencias = doc.get("palabras_clave") or [fuente.get("crs", "EPSG:25830")]
+    elif "palabras_clave" in doc:
+        coincidencias = doc["palabras_clave"]
+    else:
+        coincidencias = detectar_palabras_clave(
+            f"{titulo} {nombre_archivo}",
+            palabras_globales,
+            fuente.get("palabras_clave"),
+            excluir_municipios=(tipo_fuente == "web_municipal"),
+        )
+        if not coincidencias:
+            return None
 
     user_agent = obtener_user_agent(cfg)
     espera_s = float(cfg.get("espera_minima_s", 3.0))
-    timeout_s = float(cfg.get("timeout_s", 20))
+    timeout_s = float(fuente.get("timeout_s", cfg.get("timeout_s", 20)))
     reintentos = int(cfg.get("max_reintentos", 3))
 
-    permitido, _ = comprobar_robots(
-        client, url, user_agent, cache_robots, dominio_ts,
-        espera_s, timeout_s, run_id, source_id, municipio, log_dir=log_dir,
-    )
-    if not permitido:
-        return None
+    if "contenido_json" not in doc:
+        permitido, _ = comprobar_robots(
+            client, url, user_agent, cache_robots, dominio_ts,
+            espera_s, timeout_s, run_id, source_id, municipio, log_dir=log_dir,
+        )
+        if not permitido:
+            return None
 
     previo = conn.execute(
         "SELECT etag, last_modified, sha256, ruta_local FROM documentos_vistos WHERE source_id = ? AND url = ?",
@@ -566,49 +759,56 @@ def procesar_documento(
     ).fetchone()
 
     if dry_run:
-        evento_log = "doc_changed" if previo else "doc_new"
+        evento_log = "geo_new_version" if es_geodato else ("doc_changed" if previo else "doc_new")
         escribir_log(
             "INFO", run_id, source_id, municipio, evento_log,
             log_dir=log_dir, url=url, msg=f"[dry-run] {titulo}",
         )
         return None
 
-    resp, dur_ms, err = peticion_cortes(
-        client,
-        url,
-        dominio_ts,
-        espera_s=espera_s,
-        timeout_s=timeout_s,
-        max_reintentos=reintentos,
-        etag=(previo["etag"] if previo else None),
-        last_modified=(previo["last_modified"] if previo else None),
-        contadores=contadores,
-    )
-    if err or resp is None:
-        escribir_log(
-            "ERROR", run_id, source_id, municipio, "fetch_error",
-            log_dir=log_dir, url=url, duration_ms=dur_ms, msg=err or "Error descarga",
+    if "contenido_json" in doc:
+        contenido_bytes = json.dumps(doc["contenido_json"], ensure_ascii=False, indent=2).encode("utf-8")
+        status_code, dur_ms, etag_resp, lm_resp = 200, 0, None, None
+    else:
+        resp, dur_ms, err = peticion_cortes(
+            client,
+            url,
+            dominio_ts,
+            espera_s=espera_s,
+            timeout_s=timeout_s,
+            max_reintentos=reintentos,
+            etag=(previo["etag"] if previo else None),
+            last_modified=(previo["last_modified"] if previo else None),
+            contadores=contadores,
         )
-        return None
+        if err or resp is None:
+            escribir_log(
+                "ERROR", run_id, source_id, municipio, "fetch_error",
+                log_dir=log_dir, url=url, duration_ms=dur_ms, msg=err or "Error descarga",
+            )
+            return None
 
-    if resp.status_code == 304:
-        escribir_log(
-            "INFO", run_id, source_id, municipio, "not_modified",
-            log_dir=log_dir, url=url, status=304, duration_ms=dur_ms, msg="Sin cambios (304)",
-        )
-        return None
+        if resp.status_code == 304:
+            escribir_log(
+                "INFO", run_id, source_id, municipio, "not_modified",
+                log_dir=log_dir, url=url, status=304, duration_ms=dur_ms, msg="Sin cambios (304)",
+            )
+            return None
 
-    if resp.status_code >= 400:
-        escribir_log(
-            "ERROR", run_id, source_id, municipio, "fetch_error",
-            log_dir=log_dir, url=url, status=resp.status_code, duration_ms=dur_ms,
-            msg=f"HTTP {resp.status_code}",
-        )
-        return None
+        if resp.status_code >= 400:
+            escribir_log(
+                "ERROR", run_id, source_id, municipio, "fetch_error",
+                log_dir=log_dir, url=url, status=resp.status_code, duration_ms=dur_ms,
+                msg=f"HTTP {resp.status_code}",
+            )
+            return None
 
-    sha256 = hashlib.sha256(resp.content).hexdigest()
-    etag_resp = resp.headers.get("ETag")
-    lm_resp = resp.headers.get("Last-Modified")
+        contenido_bytes = resp.content
+        status_code = resp.status_code
+        etag_resp = resp.headers.get("ETag")
+        lm_resp = resp.headers.get("Last-Modified")
+
+    sha256 = hashlib.sha256(contenido_bytes).hexdigest()
 
     if previo and previo["sha256"] == sha256:
         conn.execute(
@@ -618,17 +818,20 @@ def procesar_documento(
         conn.commit()
         escribir_log(
             "INFO", run_id, source_id, municipio, "not_modified",
-            log_dir=log_dir, url=url, status=resp.status_code,
-            bytes_descargados=len(resp.content), duration_ms=dur_ms,
+            log_dir=log_dir, url=url, status=status_code,
+            bytes_descargados=len(contenido_bytes), duration_ms=dur_ms,
             msg="Sin cambios (sha256 idéntico)",
         )
         return None
 
-    fecha_hoy = datetime.now().strftime("%Y-%m-%d")
-    carpeta_destino = base_raw / source_id / fecha_hoy
+    if es_geodato:
+        carpeta_destino = base_geo / source_id
+    else:
+        fecha_hoy = datetime.now().strftime("%Y-%m-%d")
+        carpeta_destino = base_raw / source_id / fecha_hoy
     carpeta_destino.mkdir(parents=True, exist_ok=True)
-    ruta_archivo = _nombre_archivo_seguro(url, carpeta_destino)
-    ruta_archivo.write_bytes(resp.content)
+    ruta_archivo = _nombre_archivo_seguro(url, carpeta_destino, nombre_preferido=doc.get("nombre_archivo"))
+    ruta_archivo.write_bytes(contenido_bytes)
 
     try:
         ruta_rel = str(ruta_archivo.relative_to(RAIZ_PROYECTO))
@@ -652,16 +855,16 @@ def procesar_documento(
     )
     conn.commit()
 
+    evento_log = "geo_new_version" if es_geodato else ("doc_changed" if es_modificado else "doc_new")
     escribir_log(
-        "INFO", run_id, source_id, municipio,
-        "doc_changed" if es_modificado else "doc_new",
-        log_dir=log_dir, url=url, status=resp.status_code,
-        bytes_descargados=len(resp.content), duration_ms=dur_ms,
+        "INFO", run_id, source_id, municipio, evento_log,
+        log_dir=log_dir, url=url, status=status_code,
+        bytes_descargados=len(contenido_bytes), duration_ms=dur_ms,
         msg=titulo,
     )
     escribir_log(
         "INFO", run_id, source_id, municipio, "doc_downloaded",
-        log_dir=log_dir, url=url, bytes_descargados=len(resp.content),
+        log_dir=log_dir, url=url, bytes_descargados=len(contenido_bytes),
         msg=ruta_rel,
     )
 
@@ -669,7 +872,7 @@ def procesar_documento(
         run_id=run_id,
         source_id=source_id,
         municipio=municipio,
-        tipo_evento="documento_modificado" if es_modificado else "documento_nuevo",
+        tipo_evento="geodato_actualizado" if es_geodato else ("documento_modificado" if es_modificado else "documento_nuevo"),
         titulo=titulo,
         url=url,
         fecha_publicacion=doc.get("fecha_publicacion", ""),
@@ -723,8 +926,18 @@ def ejecutar_fuente(
 
     try:
         tipo = fuente.get("tipo")
-        if tipo == "web_municipal":
+        if tipo in ("web_municipal", "boletin_cotpv"):
             candidatos = listar_documentos_web(
+                client, fuente, cfg, cache_robots, dominio_ts, run_id, contadores, log_dir=log_dir,
+            )
+        elif tipo == "boletin_bopv":
+            candidatos = listar_boletin_bopv(
+                client, fuente, cfg, palabras_globales, cache_robots, dominio_ts, run_id, contadores, log_dir=log_dir,
+            )
+        elif tipo == "geodatos":
+            candidatos = listar_geodatos(fuente)
+        elif tipo == "geodatos_ckan":
+            candidatos = listar_geodatos_ckan(
                 client, fuente, cfg, cache_robots, dominio_ts, run_id, contadores, log_dir=log_dir,
             )
         else:
