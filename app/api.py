@@ -1,4 +1,5 @@
 """API REST, web de chat e historial v1. Ejecutar: python -m uvicorn app.api:app --port 8088."""
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -14,6 +15,7 @@ from app.config import get_es, get_history_es, get_llm, get_pg, get_settings
 from app.tools_es import normalizar
 
 _INDEX_HTML = Path(__file__).with_name('index.html')
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title='RegulAI', version='0.2.0', description='Agente RAG con fuentes del catálogo y traza de herramientas.')
 Municipio = Literal['bilbao', 'barakaldo', 'basauri', 'portugalete', 'muskiz', 'general']
@@ -85,15 +87,17 @@ def execute(request):
         'fuentes': [f.model_dump(mode='json') for f in result.fuentes] if result else [],
         'traza': result.traza.model_dump(mode='json') if result else None,
     }
+    history_saved = True
     try:
         save_history(document, when)
     except Exception:
-        raise HTTPException(503, detail={'codigo': 'historial_no_disponible',
-                                       'consulta_id': str(query_id)}) from None
+        history_saved = False
+        logger.exception('No se pudo guardar el historial de la consulta %s', query_id)
     if error:
-        raise HTTPException(503, detail={'codigo': error, 'consulta_id': str(query_id)})
+        raise HTTPException(503, detail={'codigo': error, 'consulta_id': str(query_id),
+                                         'historial_guardado': history_saved})
     return Respuesta(**result.model_dump(), consulta_id=query_id, sesion_id=request.sesion_id,
-                     historial_guardado=True)
+                     historial_guardado=history_saved)
 
 
 @app.get('/', response_class=HTMLResponse, include_in_schema=False)
@@ -101,7 +105,7 @@ def ui_index():
     return HTMLResponse(_INDEX_HTML.read_text(encoding='utf-8'))
 
 
-@app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
+@app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente no disponible'}})
 def preguntar(request: Pregunta):
     return execute(request)
 
