@@ -1,4 +1,5 @@
 """API REST, web de chat e historial v1. Ejecutar: python -m uvicorn app.api:app --port 8088."""
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -14,6 +15,7 @@ from app.config import get_es, get_history_es, get_llm, get_pg, get_settings
 from app.tools_es import normalizar
 
 _INDEX_HTML = Path(__file__).with_name('index.html')
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title='RegulAI', version='0.2.0', description='Agente RAG con fuentes del catálogo y traza de herramientas.')
 Municipio = Literal['bilbao', 'barakaldo', 'basauri', 'portugalete', 'muskiz', 'general']
@@ -32,25 +34,6 @@ class Pregunta(StrictModel):
         return normalizar(value) if isinstance(value, str) else value
 
 
-class Comparacion(StrictModel):
-    tema: str = Field(min_length=1, max_length=2000)
-    municipio_a: Municipio
-    municipio_b: Municipio
-    sesion_id: UUID = Field(default_factory=uuid4)
-
-    @field_validator('municipio_a', 'municipio_b', mode='before')
-    @classmethod
-    def normalize(cls, value):
-        return normalizar(value) if isinstance(value, str) else value
-
-    @field_validator('municipio_b')
-    @classmethod
-    def distinct(cls, value, info):
-        if value == info.data.get('municipio_a'):
-            raise ValueError('Selecciona dos municipios distintos')
-        return value
-
-
 class Respuesta(Resultado):
     consulta_id: UUID
     sesion_id: UUID
@@ -62,8 +45,8 @@ class Historial(StrictModel):
     timestamp: datetime = Field(alias='@timestamp')
     consulta_id: UUID
     sesion_id: UUID
-    endpoint: Literal['/preguntar', '/comparar']
-    consulta: Pregunta | Comparacion
+    endpoint: Literal['/preguntar']
+    consulta: Pregunta
     modelo: str
     estado: Literal['respuesta', 'sin_cobertura', 'respuesta_no_validada', 'error']
     error: str | None
@@ -83,23 +66,20 @@ def save_history(document, when):
     get_history_es().create(index=history_index(when), id=document['consulta_id'], document=document)
 
 
-def execute(request, endpoint):
+def execute(request):
     started = perf_counter()
     when, query_id = datetime.now(timezone.utc), uuid4()
     payload = request.model_dump(mode='json')
     result, error = None, None
     try:
-        if endpoint == '/comparar':
-            result = run_agent(request.tema, comparar=(request.municipio_a, request.municipio_b))
-        else:
-            result = run_agent(request.pregunta, request.municipio, request.ambito)
+        result = run_agent(request.pregunta, request.municipio, request.ambito)
     except Exception:
         # No devolver excepciones de clientes: pueden contener URLs o datos internos.
         error = 'agente_no_disponible'
     document = {
         'schema_version': '1.0', '@timestamp': when.isoformat(),
         'consulta_id': str(query_id), 'sesion_id': str(request.sesion_id),
-        'endpoint': endpoint, 'consulta': payload,
+        'endpoint': '/preguntar', 'consulta': payload,
         'modelo': get_settings().vllm_model,
         'estado': 'error' if error else result.traza.motivo_fin,
         'error': error, 'latencia_ms': round((perf_counter() - started) * 1000),
@@ -107,15 +87,17 @@ def execute(request, endpoint):
         'fuentes': [f.model_dump(mode='json') for f in result.fuentes] if result else [],
         'traza': result.traza.model_dump(mode='json') if result else None,
     }
+    history_saved = True
     try:
         save_history(document, when)
     except Exception:
-        raise HTTPException(503, detail={'codigo': 'historial_no_disponible',
-                                       'consulta_id': str(query_id)}) from None
+        history_saved = False
+        logger.exception('No se pudo guardar el historial de la consulta %s', query_id)
     if error:
-        raise HTTPException(503, detail={'codigo': error, 'consulta_id': str(query_id)})
+        raise HTTPException(503, detail={'codigo': error, 'consulta_id': str(query_id),
+                                         'historial_guardado': history_saved})
     return Respuesta(**result.model_dump(), consulta_id=query_id, sesion_id=request.sesion_id,
-                     historial_guardado=True)
+                     historial_guardado=history_saved)
 
 
 @app.get('/', response_class=HTMLResponse, include_in_schema=False)
@@ -123,14 +105,9 @@ def ui_index():
     return HTMLResponse(_INDEX_HTML.read_text(encoding='utf-8'))
 
 
-@app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
+@app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente no disponible'}})
 def preguntar(request: Pregunta):
-    return execute(request, '/preguntar')
-
-
-@app.post('/comparar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
-def comparar(request: Comparacion):
-    return execute(request, '/comparar')
+    return execute(request)
 
 
 @app.get('/health')

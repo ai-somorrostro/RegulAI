@@ -53,19 +53,10 @@
             "ambito": {
               "type": "keyword"
             },
-            "municipio_a": {
-              "type": "keyword"
-            },
-            "municipio_b": {
-              "type": "keyword"
-            },
             "sesion_id": {
               "type": "keyword"
             },
             "pregunta": {
-              "type": "text"
-            },
-            "tema": {
               "type": "text"
             }
           }
