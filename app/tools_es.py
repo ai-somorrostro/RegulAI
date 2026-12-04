@@ -1,5 +1,4 @@
 """Herramientas RAG sobre el esquema de ingesta. Los scores son RRF, no probabilidades."""
-from concurrent.futures import ThreadPoolExecutor
 import unicodedata
 from functools import lru_cache
 
@@ -113,13 +112,6 @@ def buscar_normativa(pregunta, municipio=None, ambito=None):
     return {'fuentes': docs, 'municipio': municipality, 'ambito': topic,
             'escalado': bool(docs and level in ('foral', 'autonomico', 'estatal')),
             'intentos': attempts, 'criterio_cobertura': 'coincidencia_lexica_heuristica'}
-
-
-def comparar_municipios(tema, municipio_a, municipio_b):
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        a = pool.submit(buscar_normativa, tema, municipio_a)
-        b = pool.submit(buscar_normativa, tema, municipio_b)
-        return {'municipio_a': a.result(), 'municipio_b': b.result()}
 
 
 def estadisticas_normativa(municipio=None):

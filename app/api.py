@@ -32,25 +32,6 @@ class Pregunta(StrictModel):
         return normalizar(value) if isinstance(value, str) else value
 
 
-class Comparacion(StrictModel):
-    tema: str = Field(min_length=1, max_length=2000)
-    municipio_a: Municipio
-    municipio_b: Municipio
-    sesion_id: UUID = Field(default_factory=uuid4)
-
-    @field_validator('municipio_a', 'municipio_b', mode='before')
-    @classmethod
-    def normalize(cls, value):
-        return normalizar(value) if isinstance(value, str) else value
-
-    @field_validator('municipio_b')
-    @classmethod
-    def distinct(cls, value, info):
-        if value == info.data.get('municipio_a'):
-            raise ValueError('Selecciona dos municipios distintos')
-        return value
-
-
 class Respuesta(Resultado):
     consulta_id: UUID
     sesion_id: UUID
@@ -62,8 +43,8 @@ class Historial(StrictModel):
     timestamp: datetime = Field(alias='@timestamp')
     consulta_id: UUID
     sesion_id: UUID
-    endpoint: Literal['/preguntar', '/comparar']
-    consulta: Pregunta | Comparacion
+    endpoint: Literal['/preguntar']
+    consulta: Pregunta
     modelo: str
     estado: Literal['respuesta', 'sin_cobertura', 'respuesta_no_validada', 'error']
     error: str | None
@@ -83,23 +64,20 @@ def save_history(document, when):
     get_history_es().create(index=history_index(when), id=document['consulta_id'], document=document)
 
 
-def execute(request, endpoint):
+def execute(request):
     started = perf_counter()
     when, query_id = datetime.now(timezone.utc), uuid4()
     payload = request.model_dump(mode='json')
     result, error = None, None
     try:
-        if endpoint == '/comparar':
-            result = run_agent(request.tema, comparar=(request.municipio_a, request.municipio_b))
-        else:
-            result = run_agent(request.pregunta, request.municipio, request.ambito)
+        result = run_agent(request.pregunta, request.municipio, request.ambito)
     except Exception:
         # No devolver excepciones de clientes: pueden contener URLs o datos internos.
         error = 'agente_no_disponible'
     document = {
         'schema_version': '1.0', '@timestamp': when.isoformat(),
         'consulta_id': str(query_id), 'sesion_id': str(request.sesion_id),
-        'endpoint': endpoint, 'consulta': payload,
+        'endpoint': '/preguntar', 'consulta': payload,
         'modelo': get_settings().vllm_model,
         'estado': 'error' if error else result.traza.motivo_fin,
         'error': error, 'latencia_ms': round((perf_counter() - started) * 1000),
@@ -125,12 +103,7 @@ def ui_index():
 
 @app.post('/preguntar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
 def preguntar(request: Pregunta):
-    return execute(request, '/preguntar')
-
-
-@app.post('/comparar', response_model=Respuesta, responses={503: {'description': 'Agente o historial no disponible'}})
-def comparar(request: Comparacion):
-    return execute(request, '/comparar')
+    return execute(request)
 
 
 @app.get('/health')

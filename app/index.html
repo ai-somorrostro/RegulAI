@@ -44,23 +44,16 @@
 
     .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
     header {
-      padding: 12px 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 12px 24px; display: grid; grid-template-columns: 1fr auto; align-items: center;
       border-bottom: 1px solid var(--line);
     }
     .left { display: flex; align-items: center; gap: 8px; justify-self: start; }
     .brand { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-    .nav { display: flex; align-items: center; gap: 6px; justify-self: center; }
     .right { justify-self: end; display: flex; align-items: center; gap: 6px; }
     .docs-link {
       color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 6px;
     }
     .docs-link:hover { background: var(--soft); color: var(--text); }
-    .tab {
-      background: transparent; color: var(--muted); border: none; outline: none; padding: 6px 14px;
-      border-radius: 6px; font: inherit; font-size: 14px; cursor: pointer;
-    }
-    .tab:hover { background: var(--soft); color: var(--text); }
-    .tab.active { background: var(--soft); color: var(--text); font-weight: 600; }
     .icon-btn {
       background: transparent; border: none; outline: none; color: var(--text); padding: 6px 8px;
       border-radius: 6px; cursor: pointer; font-size: 16px; line-height: 1;
@@ -134,10 +127,6 @@
         <button type="button" class="icon-btn" id="toggle-side" title="Mostrar/ocultar historial">☰</button>
         <div class="brand">RegulAI</div>
       </div>
-      <div class="nav">
-        <button type="button" class="tab active" id="tab-ask">Consultar</button>
-        <button type="button" class="tab" id="tab-cmp">Comparar</button>
-      </div>
       <div class="right">
         <button type="button" class="icon-btn" id="theme-btn" title="Cambiar fondo claro/oscuro">🌙</button>
         <a href="/docs" target="_blank" rel="noopener" class="docs-link">API Docs</a>
@@ -168,23 +157,6 @@
             <option value="general">General</option>
           </select>
         </div>
-        <div class="filters" id="filters-cmp" style="display:none">
-          <select id="mun-a">
-            <option value="bilbao">Bilbao</option>
-            <option value="barakaldo">Barakaldo</option>
-            <option value="basauri">Basauri</option>
-            <option value="portugalete">Portugalete</option>
-            <option value="muskiz">Muskiz</option>
-          </select>
-          <span>con</span>
-          <select id="mun-b">
-            <option value="muskiz">Muskiz</option>
-            <option value="bilbao">Bilbao</option>
-            <option value="barakaldo">Barakaldo</option>
-            <option value="basauri">Basauri</option>
-            <option value="portugalete">Portugalete</option>
-          </select>
-        </div>
         <div class="composer">
           <textarea id="input" rows="1" placeholder="Escribe tu pregunta sobre normativa..."></textarea>
           <button type="button" id="send">Enviar</button>
@@ -197,16 +169,11 @@
     const chat = document.getElementById('chat');
     const input = document.getElementById('input');
     const sendBtn = document.getElementById('send');
-    const tabAsk = document.getElementById('tab-ask');
-    const tabCmp = document.getElementById('tab-cmp');
-    const fAsk = document.getElementById('filters-ask');
-    const fCmp = document.getElementById('filters-cmp');
     const themeBtn = document.getElementById('theme-btn');
     const sidebar = document.getElementById('sidebar');
     const historyList = document.getElementById('history-list');
     const STORAGE_KEY = 'regulai-chats';
 
-    let mode = 'ask';
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let currentId = null;
 
@@ -218,17 +185,6 @@
     applyTheme(localStorage.getItem('regulai-theme') || 'light');
     themeBtn.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     document.getElementById('toggle-side').onclick = () => sidebar.classList.toggle('hidden');
-
-    function setMode(next) {
-      mode = next;
-      tabAsk.classList.toggle('active', mode === 'ask');
-      tabCmp.classList.toggle('active', mode === 'cmp');
-      fAsk.style.display = mode === 'ask' ? 'flex' : 'none';
-      fCmp.style.display = mode === 'cmp' ? 'flex' : 'none';
-      input.placeholder = mode === 'ask' ? 'Escribe tu pregunta sobre normativa...' : 'Tema a comparar entre ambos municipios...';
-    }
-    tabAsk.onclick = () => setMode('ask');
-    tabCmp.onclick = () => setMode('cmp');
 
     function saveChats() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30)));
@@ -262,24 +218,16 @@
           <h2>¿Qué normativa quieres consultar?</h2>
           <p>Prueba con un ejemplo o escribe tu pregunta abajo</p>
           <div class="examples">
-            <button type="button" class="example-btn" data-mode="ask" data-mun="bilbao" data-amb="antenas"
+            <button type="button" class="example-btn" data-mun="bilbao" data-amb="antenas"
               data-q="¿Qué regula la ordenanza de antenas de Bilbao?">¿Qué regula la ordenanza de antenas de Bilbao?</button>
-            <button type="button" class="example-btn" data-mode="cmp" data-a="bilbao" data-b="muskiz"
-              data-q="antenas de telefonía">Comparar Bilbao y Muskiz sobre antenas de telefonía</button>
-            <button type="button" class="example-btn" data-mode="ask" data-mun="bilbao" data-amb=""
+            <button type="button" class="example-btn" data-mun="bilbao" data-amb=""
               data-q="¿Cuántas normas hay en Bilbao según el catálogo?">¿Cuántas normas hay en Bilbao según el catálogo?</button>
           </div>
         </div>`;
       chat.querySelectorAll('.example-btn').forEach(btn => {
         btn.onclick = () => {
-          setMode(btn.dataset.mode);
-          if (btn.dataset.mode === 'ask') {
-            document.getElementById('municipio').value = btn.dataset.mun || '';
-            document.getElementById('ambito').value = btn.dataset.amb || '';
-          } else {
-            document.getElementById('mun-a').value = btn.dataset.a;
-            document.getElementById('mun-b').value = btn.dataset.b;
-          }
+          document.getElementById('municipio').value = btn.dataset.mun || '';
+          document.getElementById('ambito').value = btn.dataset.amb || '';
           input.value = btn.dataset.q;
           send();
         };
@@ -401,41 +349,15 @@
       addMsg(text, 'user');
       const wait = addMsg('Consultando normativa...', 'bot');
       try {
-        let url = '/preguntar';
         let body = { pregunta: text, sesion_id: currentId };
-        if (mode === 'ask') {
-          const m = document.getElementById('municipio').value;
-          const a = document.getElementById('ambito').value;
-          if (m) body.municipio = m;
-          if (a) body.ambito = a;
-        } else {
-          url = '/comparar';
-          body = {
-            tema: text,
-            municipio_a: document.getElementById('mun-a').value,
-            municipio_b: document.getElementById('mun-b').value,
-            sesion_id: currentId,
-          };
-        }
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const m = document.getElementById('municipio').value;
+        const a = document.getElementById('ambito').value;
+        if (m) body.municipio = m;
+        if (a) body.ambito = a;
+        const r = await fetch('/preguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await r.json();
         wait.remove();
-        let replyText = data.respuesta || '(Sin respuesta)';
-        if (!r.ok) {
-          replyText = 'Error ' + r.status + ': ' + JSON.stringify(data.detail || data);
-          if (r.status === 503) {
-            try {
-              const h = await fetch('/health').then(res => res.json());
-              const s = h.servicios || {};
-              if (s.vllm === false) {
-                replyText = 'El modelo (vLLM) todavía está cargando en la GPU. Espera un momento y vuelve a intentarlo.';
-              } else {
-                const caidos = Object.keys(s).filter(k => s[k] === false);
-                if (caidos.length) replyText = 'Servicio aún iniciándose o no disponible: ' + caidos.join(', ') + '.';
-              }
-            } catch {}
-          }
-        }
+        const replyText = !r.ok ? ('Error ' + r.status + ': ' + JSON.stringify(data.detail || data)) : (data.respuesta || '(Sin respuesta)');
         const replyData = r.ok ? data : null;
         addMsg(replyText, 'bot', replyData);
         active.messages.push({ who: 'bot', text: replyText, data: replyData });
