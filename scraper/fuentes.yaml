@@ -79,6 +79,124 @@ fuentes:
     palabras_clave: []
     max_peticiones: 150
 
+  # --- Boletines e informes oficiales (Rama 2) ---
+  - id: bopv_sumario
+    tipo: boletin_bopv
+    activa: true
+    municipio: euskadi
+    url_inicio: "https://www.euskadi.eus/bopv2/datos/Ultimo.xml"
+    excluir_palabras:
+      - edicto
+      - notificación
+      - multa
+      - sanción
+      - citación
+      - emplazamiento
+      - subasta
+      - apremio
+      - requisitoria
+      - nombramiento
+      - cese
+      - concurso de vacantes
+      - tribunal calificador
+      - bolsa de trabajo
+    palabras_clave:
+      - bilbao
+      - bilbo
+      - barakaldo
+      - portugalete
+      - basauri
+      - muskiz
+      - plan general
+      - pgou
+      - hapo
+      - normas subsidiarias
+      - modificación puntual
+      - ordenanza
+      - urbanismo
+      - suelo
+      - ruido
+      - accesibilidad
+      - patrimonio
+      - evaluación ambiental
+      - espectáculos
+    max_peticiones: 20
+
+  - id: cotpv_informes
+    tipo: boletin_cotpv
+    activa: true
+    municipio: bizkaia
+    url_inicio: "https://www.euskadi.eus/web01-a2lurral/es/contenidos/informacion/copu_bizkaia_2026/es_def/index.shtml"
+    urls_extra:
+      - "https://www.euskadi.eus/web01-a2lurral/es/contenidos/informacion/copu_bizkaia_2025/es_def/index.shtml"
+    selectores:
+      enlace_pdf: "a[href*='.pdf']"
+    palabras_clave:
+      - bilbao
+      - barakaldo
+      - portugalete
+      - basauri
+      - muskiz
+    max_peticiones: 80
+
+  # --- Geodatos abiertos (Rama 2, ETRS89 / EPSG:25830) ---
+  - id: udalplan
+    tipo: geodatos
+    activa: true
+    municipio: euskadi
+    crs: "EPSG:25830"
+    timeout_s: 120
+    url_inicio: "https://www.geo.euskadi.eus/cartografia/DatosDescarga/Planeamiento/UDALPLAN/UDALPLAN_2024_10000_ETRS89.zip"
+    max_peticiones: 5
+
+  - id: planeamiento_bizkaia
+    tipo: geodatos_ckan
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://www.opendatabizkaia.eus/es/api/3/action/package_show"
+    datasets:
+      - planeamiento-urbanistico-bilbao
+      - planeamiento-urbanistico-barakaldo
+      - planeamiento-urbanistico-portugalete
+      - planeamiento-urbanistico-basauri
+      - planeamiento-urbanistico-muskiz
+    max_peticiones: 50
+
+  - id: parcelario_bizkaia
+    tipo: geodatos_ckan
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://www.opendatabizkaia.eus/es/api/3/action/package_show"
+    datasets:
+      - parcelario-catastral-bilbao
+      - parcelario-catastral-barakaldo
+      - parcelario-catastral-portugalete
+      - parcelario-catastral-basauri
+      - parcelario-catastral-muskiz
+    max_peticiones: 30
+
+  - id: servicios_ogc_bizkaia
+    tipo: geodatos
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://geo.bizkaia.eus/arcgisserverinspire/services/LurraldeAntolamendua_PlanificacionTerritorial/Katastro_Catastro/MapServer/WMSServer?SERVICE=WMS&REQUEST=GetCapabilities"
+    urls_extra:
+      - "https://geo.bizkaia.eus/arcgisserverinspire/services/LurraldeAntolamendua_PlanificacionTerritorial/Katastro_Catastro/MapServer/WFSServer?SERVICE=WFS&REQUEST=GetCapabilities"
+    max_peticiones: 10
+
+  - id: afecciones_euskadi
+    tipo: geodatos
+    activa: true
+    municipio: euskadi
+    crs: "EPSG:25830"
+    url_inicio: "https://www.geo.euskadi.eus/cartografia/DatosDescarga/Medio_Ambiente/Suelos_Contaminados/INV_EMPLAZ_CONTAMINANTES.zip"
+    urls_extra:
+      - "https://www.geo.euskadi.eus/WMS_KULTURA?SERVICE=WMS&REQUEST=GetCapabilities"
+    max_peticiones: 10
+
   # --- Fuentes bloqueadas detectadas en Fase 0 ---
   - id: barakaldo_normativa
     tipo: web_municipal
