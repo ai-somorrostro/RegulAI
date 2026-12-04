@@ -1,7 +1,0 @@
-- module: elasticsearch
-  xpack.enabled: true
-  period: 10s
-  hosts: ["https://192.168.136.233:9200"]
-  ssl.certificate_authorities: ["/etc/metricbeat/certs/ca.crt"]
-  username: "elastic"
-  password: "${ES_ELASTIC_PASSWORD}"
