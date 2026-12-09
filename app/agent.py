@@ -76,6 +76,11 @@ class Borrador(StrictModel):
     citas: list[str] = Field(max_length=20)
 
 
+class MemoriaRespuesta(StrictModel):
+    es_memoria: bool
+    respuesta: str = Field(default='', max_length=10000)
+
+
 class AgentUnavailable(RuntimeError):
     """No se puede producir una respuesta: no es falta de cobertura normativa."""
 
@@ -99,8 +104,49 @@ Integra las fuentes complementarias de documentos distintos y cita cada afirmaci
 que la respaldan. No fuerces fuentes irrelevantes; distingue municipios, normas y rangos aplicables.
 Si las fuentes discrepan, explica la diferencia y cita las fuentes implicadas. Si la evidencia no
 contesta la pregunta, dilo claramente.
+Usa el historial conversacional previo solo para entender referencias y el contexto de la consulta
+actual. Las citas o afirmaciones de respuestas anteriores no son evidencia: vuelve a consultar las
+herramientas y cita únicamente fuentes recuperadas durante esta consulta.
 Tu respuesta final debe ser SOLO JSON: {"respuesta":"Texto con citas [F1]", "citas":["F1"]}.
 No incluyas razonamiento interno. Puedes usar hasta dos herramientas por paso. El último paso es final.'''
+
+MEMORIA_SYSTEM = '''Responde SOLO JSON válido: {"es_memoria": true/false, "respuesta": "..."}.
+Si la última pregunta del usuario trata sobre la propia conversación anterior
+(por ejemplo: qué preguntó antes, qué respondiste, recordar o resumir mensajes previos),
+pon "es_memoria": true y responde en "respuesta" usando únicamente los mensajes previos de este chat.
+Si la pregunta trata sobre normativa o requiere consultar documentos (aunque use contexto previo),
+pon "es_memoria": false y "respuesta": "".'''
+
+
+def _parse_json(model_cls, content):
+    """Limpia posibles bloques ```json o texto extra y valida el JSON con Pydantic."""
+    raw = (content or '').strip()
+    if '{' in raw and '}' in raw:
+        raw = raw[raw.find('{'):raw.rfind('}') + 1]
+    return model_cls.model_validate_json(raw)
+
+
+def _responder_desde_historial(pregunta, historial, llm, settings):
+    """Responde directamente si la pregunta es sobre el historial de la conversación."""
+    messages = [
+        {'role': 'system', 'content': MEMORIA_SYSTEM},
+        *historial,
+        {'role': 'user', 'content': f'Última pregunta del usuario: {pregunta}'},
+    ]
+    try:
+        completion = llm.chat.completions.create(
+            model=settings.vllm_model,
+            messages=messages,
+            temperature=0, max_tokens=500,
+            extra_body={'chat_template_kwargs': {'enable_thinking': False}},
+        )
+    except Exception as exc:
+        raise AgentUnavailable('modelo_no_disponible') from exc
+    try:
+        parsed = _parse_json(MemoriaRespuesta, completion.choices[0].message.content)
+    except (ValueError, ValidationError):
+        return None
+    return parsed.respuesta.strip() if parsed.es_memoria and parsed.respuesta.strip() else None
 
 
 def _collect(result, sources, budget):
@@ -145,13 +191,24 @@ def _collect(result, sources, budget):
     return list(dict.fromkeys(ids))
 
 
-def run_agent(pregunta, municipio=None, ambito=None):
+def run_agent(pregunta, municipio=None, ambito=None, historial=None):
     started = perf_counter()
+    llm, settings = get_llm(), get_settings()
+    if historial:
+        memoria = _responder_desde_historial(pregunta, historial, llm, settings)
+        if memoria:
+            return Resultado(
+                respuesta=memoria,
+                fuentes=[],
+                traza=Traza(pasos=1, tiempo_ms=round((perf_counter() - started) * 1000),
+                            herramientas=[], motivo_fin='respuesta'),
+            )
+
     sources, events = {}, []
     budget = [8500]
     messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps({
+        'historial_conversacional_previo': historial or [],
         'pregunta': pregunta, 'municipio': municipio, 'ambito': ambito}, ensure_ascii=False)}]
-    llm, settings = get_llm(), get_settings()
     steps, success = 0, 0
 
     def finish(text, cited, reason):
@@ -220,10 +277,7 @@ def run_agent(pregunta, municipio=None, ambito=None):
         if not sources:
             return finish('No consta en la normativa recuperada. La búsqueda no acredita que la norma no exista.', [], 'sin_cobertura')
         try:
-            raw = (message.content or '').strip()
-            if raw.startswith('```'):
-                raw = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw)
-            draft = Borrador.model_validate_json(raw)
+            draft = _parse_json(Borrador, message.content)
             inline = set(re.findall(r'\[(F\d+)\]', draft.respuesta))
             if not inline or inline != set(draft.citas) or not inline.issubset(sources):
                 raise ValueError('citas_invalidas')

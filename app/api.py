@@ -22,11 +22,17 @@ Municipio = Literal['bilbao', 'barakaldo', 'basauri', 'portugalete', 'muskiz', '
 Ambito = Literal['construccion', 'eventos_via_publica', 'fiscal', 'antenas', 'estetica', 'general']
 
 
+class TurnoConversacion(StrictModel):
+    role: Literal['user', 'assistant']
+    content: str = Field(min_length=1, max_length=2000)
+
+
 class Pregunta(StrictModel):
     pregunta: str = Field(min_length=1, max_length=2000)
     municipio: Municipio | None = None
     ambito: Ambito | None = None
     sesion_id: UUID = Field(default_factory=uuid4)
+    historial: list[TurnoConversacion] = Field(default_factory=list, max_length=8, exclude=True)
 
     @field_validator('municipio', 'ambito', mode='before')
     @classmethod
@@ -72,7 +78,8 @@ def execute(request):
     payload = request.model_dump(mode='json')
     result, error = None, None
     try:
-        result = run_agent(request.pregunta, request.municipio, request.ambito)
+        result = run_agent(request.pregunta, request.municipio, request.ambito,
+                           [turn.model_dump() for turn in request.historial])
     except Exception:
         # No devolver excepciones de clientes: pueden contener URLs o datos internos.
         error = 'agente_no_disponible'

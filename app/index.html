@@ -340,6 +340,13 @@
         chats.unshift({ id: currentId, title: text, messages: [] });
       }
       const active = chats.find(x => x.id === currentId);
+      const previousTurns = active.messages
+        .filter(m => m.who === 'user' || (m.who === 'bot' && m.data?.respuesta))
+        .slice(-8)
+        .map(m => ({
+          role: m.who === 'bot' ? 'assistant' : 'user',
+          content: (m.who === 'bot' ? m.data.respuesta : m.text).slice(0, 2000),
+        }));
       active.messages.push({ who: 'user', text });
       saveChats();
       renderSidebar();
@@ -349,7 +356,7 @@
       addMsg(text, 'user');
       const wait = addMsg('Consultando normativa...', 'bot');
       try {
-        let body = { pregunta: text, sesion_id: currentId };
+        let body = { pregunta: text, sesion_id: currentId, historial: previousTurns };
         const m = document.getElementById('municipio').value;
         const a = document.getElementById('ambito').value;
         if (m) body.municipio = m;
