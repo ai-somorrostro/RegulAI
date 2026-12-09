@@ -1,0 +1,280 @@
+# Catálogo único de fuentes de datos de RegulAI y reglas globales de adquisición.
+# Para añadir una fuente nueva basta con agregar un bloque bajo la clave "fuentes".
+
+config:
+  user_agent: "RegulAI-Student-Scraper/0.1 (+contacto: {contact_email})"
+  espera_minima_s: 3.0
+  timeout_s: 20
+  max_reintentos: 3
+  max_peticiones: 150
+
+palabras_clave:
+  - ordenanza
+  - plan general
+  - PGOU
+  - HAPO
+  - normas subsidiarias
+  - modificación puntual
+  - antenas
+  - telecomunicaciones
+  - radiocomunicación
+  - ruido
+  - terrazas
+  - publicidad
+  - fachada
+  - espacio público
+  - evento
+  - licencia
+  - declaración responsable
+  - accesibilidad
+  - patrimonio
+  - medio ambiente
+  - bilbao
+  - bilbo
+  - barakaldo
+  - portugalete
+  - basauri
+  - muskiz
+
+fuentes:
+  # --- Webs municipales activas (verificadas en Fase 0) ---
+  - id: basauri_normativa
+    tipo: web_municipal
+    activa: true
+    municipio: basauri
+    url_inicio: "https://www.basauri.eus/es/reglamentos-y-ordenanzas-municipales"
+    urls_extra:
+      - "https://www.basauri.eus/es/pagina/plan-general-de-ordenacion-urbana-de-basauri-pgou"
+    selectores:
+      enlace_ficha: "td.views-field-title a"
+      enlace_pdf: "main a[href$='.pdf'], span.file a[href*='.pdf']"
+    palabras_clave:
+      - normativa
+    max_peticiones: 150
+
+  - id: muskiz_normativa
+    tipo: web_municipal
+    activa: true
+    municipio: muskiz
+    url_inicio: "https://www.muskiz.org/es-ES/Ayuntamiento/Normativa-municipal/Paginas/Ord_Otrasordenanzas.aspx"
+    urls_extra:
+      - "https://www.muskiz.org/es-ES/Ayuntamiento/Normativa-municipal/Paginas/Ord_OrdenanzasFiscales.aspx"
+      - "https://www.muskiz.org/es-ES/Ayuntamiento/Normativa-municipal/Paginas/default.aspx"
+    selectores:
+      enlace_pdf: "div.link-item a[href*='.pdf'], #DeltaPlaceHolderMain a[href*='.pdf']"
+    palabras_clave: []
+    max_peticiones: 150
+
+  - id: portugalete_normativa
+    tipo: web_municipal
+    activa: true
+    municipio: portugalete
+    url_inicio: "https://www.portugalete.org/es-ES/Ayuntamiento/normativa_ona/Paginas/Ordenanzasmunicipales_berria.aspx"
+    urls_extra:
+      - "https://www.portugalete.org/es-ES/Ayuntamiento/normativa_ona/Paginas/Ordenantzafiskalak.aspx"
+      - "https://www.portugalete.org/es-ES/Ayuntamiento/normativa_ona/Paginas/Normativalehena.aspx"
+    selectores:
+      enlace_pdf: "td.CSPFileName a[href*='.pdf'], #DeltaPlaceHolderMain a[href*='.pdf']"
+      paginacion: "a[href*='?page=']"
+    palabras_clave: []
+    max_peticiones: 150
+
+  # --- Boletines e informes oficiales (Rama 2) ---
+  - id: bopv_sumario
+    tipo: boletin_bopv
+    activa: true
+    municipio: euskadi
+    url_inicio: "https://www.euskadi.eus/bopv2/datos/Ultimo.xml"
+    excluir_palabras:
+      - edicto
+      - notificación
+      - multa
+      - sanción
+      - citación
+      - emplazamiento
+      - subasta
+      - apremio
+      - requisitoria
+      - nombramiento
+      - cese
+      - concurso de vacantes
+      - tribunal calificador
+      - bolsa de trabajo
+    palabras_clave:
+      - bilbao
+      - bilbo
+      - barakaldo
+      - portugalete
+      - basauri
+      - muskiz
+      - plan general
+      - pgou
+      - hapo
+      - normas subsidiarias
+      - modificación puntual
+      - ordenanza
+      - urbanismo
+      - suelo
+      - ruido
+      - accesibilidad
+      - patrimonio
+      - evaluación ambiental
+      - espectáculos
+    max_peticiones: 20
+
+  - id: cotpv_informes
+    tipo: boletin_cotpv
+    activa: true
+    municipio: bizkaia
+    url_inicio: "https://www.euskadi.eus/web01-a2lurral/es/contenidos/informacion/copu_bizkaia_2026/es_def/index.shtml"
+    urls_extra:
+      - "https://www.euskadi.eus/web01-a2lurral/es/contenidos/informacion/copu_bizkaia_2025/es_def/index.shtml"
+    selectores:
+      enlace_pdf: "a[href*='.pdf']"
+    palabras_clave:
+      - bilbao
+      - barakaldo
+      - portugalete
+      - basauri
+      - muskiz
+    max_peticiones: 80
+
+  # --- Geodatos abiertos (Rama 2, ETRS89 / EPSG:25830) ---
+  - id: udalplan
+    tipo: geodatos
+    activa: true
+    municipio: euskadi
+    crs: "EPSG:25830"
+    timeout_s: 120
+    url_inicio: "https://www.geo.euskadi.eus/cartografia/DatosDescarga/Planeamiento/UDALPLAN/UDALPLAN_2024_10000_ETRS89.zip"
+    max_peticiones: 5
+
+  - id: planeamiento_bizkaia
+    tipo: geodatos_ckan
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://www.opendatabizkaia.eus/es/api/3/action/package_show"
+    datasets:
+      - planeamiento-urbanistico-bilbao
+      - planeamiento-urbanistico-barakaldo
+      - planeamiento-urbanistico-portugalete
+      - planeamiento-urbanistico-basauri
+      - planeamiento-urbanistico-muskiz
+    max_peticiones: 50
+
+  - id: parcelario_bizkaia
+    tipo: geodatos_ckan
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://www.opendatabizkaia.eus/es/api/3/action/package_show"
+    datasets:
+      - parcelario-catastral-bilbao
+      - parcelario-catastral-barakaldo
+      - parcelario-catastral-portugalete
+      - parcelario-catastral-basauri
+      - parcelario-catastral-muskiz
+    max_peticiones: 30
+
+  - id: servicios_ogc_bizkaia
+    tipo: geodatos
+    activa: true
+    municipio: bizkaia
+    crs: "EPSG:25830"
+    url_inicio: "https://geo.bizkaia.eus/arcgisserverinspire/services/LurraldeAntolamendua_PlanificacionTerritorial/Katastro_Catastro/MapServer/WMSServer?SERVICE=WMS&REQUEST=GetCapabilities"
+    urls_extra:
+      - "https://geo.bizkaia.eus/arcgisserverinspire/services/LurraldeAntolamendua_PlanificacionTerritorial/Katastro_Catastro/MapServer/WFSServer?SERVICE=WFS&REQUEST=GetCapabilities"
+    max_peticiones: 10
+
+  - id: afecciones_euskadi
+    tipo: geodatos
+    activa: true
+    municipio: euskadi
+    crs: "EPSG:25830"
+    url_inicio: "https://www.geo.euskadi.eus/cartografia/DatosDescarga/Medio_Ambiente/Suelos_Contaminados/INV_EMPLAZ_CONTAMINANTES.zip"
+    urls_extra:
+      - "https://www.geo.euskadi.eus/WMS_KULTURA?SERVICE=WMS&REQUEST=GetCapabilities"
+    max_peticiones: 10
+
+  # --- Fuentes bloqueadas detectadas en Fase 0 ---
+  - id: barakaldo_normativa
+    tipo: web_municipal
+    activa: false
+    motivo: "Bloqueada por robots.txt (User-agent: * Disallow: /)."
+    municipio: barakaldo
+    url_inicio: "https://www.barakaldo.eus"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: bilbao_normativa
+    tipo: web_municipal
+    activa: false
+    motivo: "Bloqueada por robots.txt (User-agent: * Disallow: /) en bilbao.eus y error SSL en surbisa.eus."
+    municipio: bilbao
+    url_inicio: "https://www.bilbao.eus"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: bob_sumario
+    tipo: boletin_bob
+    activa: false
+    motivo: "Bloqueada por reto JavaScript anti-bot WAF (/TSPD/) en bizkaia.eus."
+    municipio: bizkaia
+    url_inicio: "https://www.bizkaia.eus/es/bob"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  # --- Fuentes desactivadas por diseño ---
+  - id: visor_geoeuskadi
+    tipo: visor_web
+    activa: false
+    motivo: "Aplicación JavaScript; los datos se obtienen por descarga o servicios abiertos. Uso manual para verificar."
+    municipio: euskadi
+    url_inicio: "https://www.geo.euskadi.eus/geobisorea"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: visor_catastro_bizkaia
+    tipo: visor_web
+    activa: false
+    motivo: "Aplicación web interactiva (visor y ficha catastral); uso manual para verificar emplazamientos de prueba."
+    municipio: bizkaia
+    url_inicio: "https://www.bizkaia.eus"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: catastro_estatal
+    tipo: servicio_externo
+    activa: false
+    motivo: "No cubre País Vasco ni Navarra (catastro foral); el WMS prohíbe descargas masivas. Posible ampliación futura."
+    municipio: estatal
+    url_inicio: "https://ovc.catastro.meh.es"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: boe_y_codigotecnico
+    tipo: normativa_estatica
+    activa: false
+    motivo: "Textos estables ya descargados en el corpus; revisión manual periódica."
+    municipio: estatal
+    url_inicio: "https://www.boe.es"
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
+
+  - id: google_y_similares
+    tipo: buscador_externo
+    activa: false
+    motivo: "Prohibido por condiciones de uso (Google, Google Maps, Skyscanner) y por confidencialidad."
+    municipio: externo
+    url_inicio: ""
+    selectores: {}
+    palabras_clave: []
+    max_peticiones: 0
