@@ -66,14 +66,14 @@ def procesar_evento(evento: dict) -> dict | None:
         "titulo": str(evento.get("titulo") or "").strip() or None,
         "url": str(evento.get("url") or "").strip() or None,
         "fecha_raw": str(evento.get("timestamp") or evento.get("fecha") or "").strip(),
-    }]).with_columns([
-        pl.col("fecha_raw").str.to_datetime(strict=False, time_zone="UTC").alias("fecha_evento"),
-    ])
+    }])
 
     fila = df.to_dicts()[0]
     if not fila["event_id"] or not fila["source_id"] or not fila["municipio"]:
         return None
-    if fila["fecha_evento"] is None:
+    try:
+        fila["fecha_evento"] = datetime.fromisoformat(fila.pop("fecha_raw").replace("Z", "+00:00"))
+    except ValueError:
         fila["fecha_evento"] = datetime.now(timezone.utc)
     fila["payload"] = json.dumps(evento, ensure_ascii=False)
     return fila
