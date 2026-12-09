@@ -12,9 +12,9 @@ Asistente RAG agéntico sobre normativa municipal de Bizkaia.
 ## Ficheros principales
 
 - [config.py](config.py): configuración desde `.env.cluster` y clientes de ES, PostgreSQL y vLLM.
-- [tools_es.py](tools_es.py): búsqueda híbrida BM25 + kNN (RRF), escalado jerárquico (`municipal → foral → autonómico → estatal`), comparación, estadísticas y catálogo SQL.
+- [tools_es.py](tools_es.py): búsqueda híbrida BM25 + kNN (RRF), escalado jerárquico (`municipal → foral → autonómico → estatal`), estadísticas y catálogo SQL.
 - [agent.py](agent.py): bucle del agente RAG (máx. 4 pasos, validación Pydantic, citas `[F1]`).
-- [api.py](api.py) + [index.html](index.html): API REST (`/preguntar`, `/comparar`, `/health`, `/docs`), historial en `chat-history-YYYY.MM.dd` y chat web en `/`.
+- [api.py](api.py) + [index.html](index.html): API REST (`/preguntar`, `/health`, `/docs`), historial en `chat-history-YYYY.MM.dd` y chat web en `/`.
 
 ## Puesta en marcha en `g3-gpu`
 
