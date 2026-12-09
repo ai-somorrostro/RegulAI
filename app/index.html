@@ -297,6 +297,9 @@
             if (f.articulo) head.appendChild(document.createTextNode(` · ${f.articulo}`));
             li.appendChild(head);
             const subParts = [f.municipio, f.rango, f.boletin, f.vigencia].filter(Boolean);
+            if (f.score !== null && f.score !== undefined) {
+              subParts.push(`score RRF: ${Number(f.score).toFixed(4)}`);
+            }
             if (subParts.length) {
               const sub = document.createElement('div');
               sub.className = 'src-meta';
