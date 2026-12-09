@@ -1,6 +1,11 @@
 modelo,Recall@1,Recall@5,MRR@10,tiempo_s,chunks_s,vram_gb
-intfloat/multilingual-e5-large-instruct,0.6,0.933,0.7,19.61,351.8,1.53
-BAAI/bge-m3,0.6,0.8,0.688,38.6,178.7,12.3
+intfloat/multilingual-e5-large-instruct,0.6,0.933,0.7,19.1,361.2,1.54
+microsoft/harrier-oss-v1-0.6b,0.533,0.933,0.697,109.15,63.2,23.94
+Qwen/Qwen3-Embedding-4B,0.6,0.933,0.691,368.49,18.7,22.02
+BAAI/bge-m3,0.6,0.8,0.682,39.17,176.1,12.31
 Híbrido RRF (BM25 + intfloat/multilingual-e5-large-instruct),0.533,0.8,0.668,0.0,0.0,0.0
-Qwen/Qwen3-Embedding-0.6B,0.467,0.8,0.611,94.0,73.4,12.56
-BM25 (solo palabras),0.4,0.533,0.48,0.83,8310.8,0.0
+Qwen/Qwen3-Embedding-0.6B,0.467,0.8,0.611,96.14,71.7,12.57
+Snowflake/snowflake-arctic-embed-l-v2.0,0.533,0.733,0.608,40.25,171.4,12.31
+intfloat/multilingual-e5-base,0.467,0.8,0.592,8.22,839.2,0.88
+Alibaba-NLP/gte-multilingual-base,0.467,0.667,0.533,20.91,329.9,11.19
+BM25 (solo palabras),0.4,0.533,0.48,0.94,7338.3,0.0
