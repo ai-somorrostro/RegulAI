@@ -1,0 +1,56 @@
+{
+  "ilm_policy": {
+    "name": "scraping-log-policy",
+    "body": {
+      "policy": {
+        "phases": {
+          "hot": {
+            "actions": {
+              "rollover": {
+                "max_age": "30d",
+                "max_primary_shard_size": "10gb"
+              }
+            }
+          },
+          "delete": {
+            "min_age": "90d",
+            "actions": {
+              "delete": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "index_template": {
+    "name": "scraping-log-template",
+    "body": {
+      "index_patterns": ["scraping-log-*"],
+      "priority": 200,
+      "template": {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 1,
+          "index.lifecycle.name": "scraping-log-policy",
+          "index.lifecycle.rollover_alias": "scraping-log"
+        },
+        "mappings": {
+          "properties": {
+            "@timestamp": { "type": "date" },
+            "level": { "type": "keyword" },
+            "run_id": { "type": "keyword" },
+            "source": { "type": "keyword" },
+            "municipio": { "type": "keyword" },
+            "event": { "type": "keyword" },
+            "url": { "type": "keyword" },
+            "status": { "type": "integer" },
+            "bytes": { "type": "integer" },
+            "duration_ms": { "type": "integer" },
+            "items": { "type": "integer" },
+            "message": { "type": "text" }
+          }
+        }
+      }
+    }
+  }
+}
