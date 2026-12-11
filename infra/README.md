@@ -36,3 +36,47 @@ En `g3-gpu` (usuario compartido `g3`) están configurados los alias:
 - `git soy-alvaro`
 
 *(Recomendado actualizar los correos de cada alias en `~/.gitconfig` de `g3-gpu` con los correos reales de GitHub).*
+
+---
+
+## Pipelines de Logstash (`infra/logstash/conf.d/`)
+
+Logstash se ejecuta en `g3-logstash-kibana` (`192.168.136.195`) con dos configuraciones principales:
+
+1. **`regulai.conf` (carga de normativa y logs JSONL):**
+   - **Entradas:** HTTP JSONL en el puerto `8080`, Beats en el `5044` y lectura continua de `/var/log/regulai/*.jsonl` usando `sincedb_path => "/var/lib/logstash/sincedb_regulai"` para recordar el último byte leído y evitar reprocesar líneas tras un reinicio.
+   - **Salida dinámica e idempotente:** en la fase `filter` asigna `[@metadata][target_index]` a `logs-regulai` (si trae tag `logs` o campo `log_level`) o `regulai-articulos` en caso contrario. Si el evento incluye `chunk_id` o `id`, lo guarda en `[@metadata][doc_id]` y lo pasa como `document_id` en el `output` de Elasticsearch para evitar duplicados.
+
+2. **`scraping.conf` (logs estructurados del scraper):**
+   - **Entrada:** lee `logs/scraping.log` (`SCRAPER_LOG_DIR`) con `sincedb_path => "/var/lib/logstash/sincedb_scraping"` y etiqueta `regulai_scraper`.
+   - **Filtros `grok` + `kv`:** `grok` extrae la cabecera fija (`ts`, `level`, `run_id`, `source`, `municipio`, `event`, y el resto en `kv_rest`); a continuación `kv` parsea los pares `clave=valor` opcionales (`url`, `status`, `bytes`, `duration_ms`, `items`, `msg`), `date` normaliza `@timestamp` y `mutate` convierte los campos numéricos a `integer`.
+   - **Salida dinámica:** indexa en índices diarios `scraping-log-%{+YYYY.MM.dd}` usando `ES_API_KEY_LOGSTASH` y TLS contra los 3 nodos de Elasticsearch.
+
+---
+
+## Retención y plantillas (ILM y `chat-history-*`)
+
+- **Historial del chat (`infra/elasticsearch/chat-history-template.json`):** plantilla para `chat-history-*` con `dynamic: "strict"`, `number_of_shards: 1` y `number_of_replicas: 1`, garantizando esquema fijo y tolerancia a la caída de 1 nodo.
+- **Logs del scraper (`scraping-log-*`):** índices diarios con plantilla de ciclo de vida (**ILM**):
+  - Fase `hot`: *rollover* automático a los `30d` o `10gb` de shard primario.
+  - Fase `delete`: borrado automático a los `90d` para evitar el llenado de disco en las VMs.
+
+---
+
+## Consultas complejas a Elasticsearch
+
+Las consultas `bool` (con `fuzziness` y `highlight`), agregaciones jerárquicas sobre `regulai-articulos` y métricas sobre `chat-history-*` y `scraping-log-*` están documentadas en [`infra/queries-elasticsearch.md`](./queries-elasticsearch.md).
+
+---
+
+## Despliegue resumido en las 5 VMs
+
+1. **Clúster Elasticsearch (`g3-es-node-1`, `g3-es-node-2`, `g3-es-node-3`):**
+   - Copiar `infra/es-node-<n>/elasticsearch.yml` y `jvm.options.d/heap.options` (`1536m`) en `/etc/elasticsearch/` junto con la CA/certificados TLS.
+   - Habilitar y arrancar `systemctl enable --now elasticsearch`. Al tener 3 nodos elegibles como maestro, el clúster mantiene quórum con 2 nodos activos.
+2. **Logstash, Kibana y Metricbeat (`g3-logstash-kibana`):**
+   - Copiar `infra/kibana/kibana.yml` en `/etc/kibana/`, `infra/logstash/conf.d/*.conf` en `/etc/logstash/conf.d/` y `infra/metricbeat/*` en `/etc/metricbeat/`.
+   - Aplicar las plantillas en Elasticsearch (`chat-history-template.json`) y arrancar `kibana`, `logstash` y `metricbeat` (también en los nodos ES).
+3. **Nodo GPU y aplicación (`g3-gpu`):**
+   - Configurar PostgreSQL (`5432`, bases `regulai` y `prefect`), `.env.cluster` y `/etc/regulai/ca.crt`.
+   - Levantar vLLM (`:8000`) y FastAPI (`:8088`) con `scripts/abrir.sh` o `docker compose up -d --build`.
