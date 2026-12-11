@@ -90,4 +90,46 @@ SCRAPER_CONTACT_EMAIL=contacto@regulai.local
 
 # Ejecución directa del motor sin Prefect (solo adquisición)
 .venv/bin/python scraper/scraper.py --fuente muskiz_normativa
+
+# Arrancar el consumidor Kafka -> Polars -> PostgreSQL
+.venv/bin/python scraper/kafka_consumer.py
 ```
+
+---
+
+## Acceso a PostgreSQL (`psql`)
+
+La base de datos `regulai` corre en `g3-gpu` (`192.168.136.227:5432`, usuario `regulai`; la contraseña está en `.env.cluster` como `PG_PASSWORD`).
+
+```bash
+# Conexión desde g3-gpu o desde un equipo con acceso a la red del clúster
+psql -h 192.168.136.227 -p 5432 -U regulai -d regulai
+```
+
+Consultas rápidas de comprobación dentro de `psql`:
+
+```sql
+-- Listar tablas disponibles
+\dt
+
+-- Verificar novedades registradas por el consumidor Kafka (idempotencia por event_id)
+SELECT COUNT(*), MAX(procesado_en) FROM novedades_scraping;
+SELECT source_id, municipio, COUNT(*) FROM novedades_scraping GROUP BY 1, 2 ORDER BY 3 DESC;
+
+-- Consultar inventario de normas y artículos limpios
+SELECT COUNT(*) FROM normas;
+SELECT COUNT(*) FROM articulos;
+```
+
+---
+
+## Ejecución de `notebooks/limpieza_datos.ipynb`
+
+El notebook `notebooks/limpieza_datos.ipynb` procesa los PDFs de `data/raw/` según `catalogo.csv` (limpieza de cabeceras y euskera, troceado por artículos con solape con Polars y PyMuPDF) y genera los `.jsonl` por municipio más `data/clean/_all_normas.jsonl`.
+
+- **En `g3-gpu` (entorno `/opt/regulai/venv`) o en local (`.venv`):**
+  1. Abrir `notebooks/limpieza_datos.ipynb` en Jupyter / VS Code seleccionando el kernel de `.venv` o `/opt/regulai/venv` y ejecutar todas las celdas en orden (**Run All**).
+  2. O ejecutarlo en modo desatendido desde la raíz del repositorio:
+     ```bash
+     /opt/regulai/venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/limpieza_datos.ipynb
+     ```
