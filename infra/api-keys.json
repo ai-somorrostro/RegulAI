@@ -1,0 +1,216 @@
+[
+  {
+    "id": "QFD2Y6IBZl74FpP93dz-",
+    "name": "Alerting: .es-query/Alerta: Errores en Chatbot RegulAI",
+    "creation": 1796973452799,
+    "invalidated": false,
+    "role_descriptors": {}
+  },
+  {
+    "id": "xNgINqIBnyJxHG73oWKz",
+    "name": "regulai-chat-history",
+    "creation": 1796202865076,
+    "invalidated": false,
+    "role_descriptors": {
+      "history_writer": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "chat-history-*"
+            ],
+            "privileges": [
+              "auto_configure",
+              "create_doc"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "usqUK6IBnyJxHG73l9XZ",
+    "name": "regulai-metricbeat",
+    "creation": 1796027488220,
+    "invalidated": false,
+    "role_descriptors": {
+      "metricbeat_writer": {
+        "cluster": [
+          "monitor",
+          "manage_ilm",
+          "manage_index_templates",
+          "manage_ingest_pipelines",
+          "read_ilm"
+        ],
+        "indices": [
+          {
+            "names": [
+              "metricbeat-*",
+              ".monitoring-*"
+            ],
+            "privileges": [
+              "auto_configure",
+              "create_index",
+              "write",
+              "read",
+              "manage"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "yEl9X6IBZl74FpP9INBM",
+    "name": "logstash-scraping",
+    "creation": 1796898365517,
+    "invalidated": false,
+    "role_descriptors": {
+      "logstash_scraping_writer": {
+        "cluster": [
+          "monitor"
+        ],
+        "indices": [
+          {
+            "names": [
+              "scraping-log-*",
+              "regulai-*",
+              "logs-*"
+            ],
+            "privileges": [
+              "create_doc",
+              "auto_configure",
+              "create_index",
+              "write",
+              "read"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "tsqUK6IBnyJxHG73kdXA",
+    "name": "regulai-logstash",
+    "creation": 1796027486663,
+    "invalidated": false,
+    "role_descriptors": {
+      "logstash_writer": {
+        "cluster": [
+          "monitor",
+          "manage_index_templates",
+          "manage_ilm"
+        ],
+        "indices": [
+          {
+            "names": [
+              "regulai-*",
+              "logs-*"
+            ],
+            "privileges": [
+              "create_index",
+              "write",
+              "read",
+              "manage"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "REljX6IBZl74FpP9X6lN",
+    "name": "logstash-scraping",
+    "creation": 1796896677719,
+    "invalidated": false,
+    "role_descriptors": {
+      "logstash_scraping_writer": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "scraping-log-*"
+            ],
+            "privileges": [
+              "create_doc",
+              "auto_configure",
+              "create_index",
+              "write"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "uMqUK6IBnyJxHG73lNVg",
+    "name": "regulai-app",
+    "creation": 1796027487333,
+    "invalidated": false,
+    "role_descriptors": {
+      "app_reader": {
+        "cluster": [],
+        "indices": [
+          {
+            "names": [
+              "regulai-*"
+            ],
+            "privileges": [
+              "read",
+              "view_index_metadata"
+            ],
+            "allow_restricted_indices": false
+          }
+        ],
+        "applications": [],
+        "run_as": [],
+        "metadata": {},
+        "transient_metadata": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "id": "dm32Y6IBeevQNj086NpG",
+    "name": "Alerting: .es-query/Alerta: CPU alta en VMs (>85%)",
+    "creation": 1796973455489,
+    "invalidated": false,
+    "role_descriptors": {}
+  }
+]
