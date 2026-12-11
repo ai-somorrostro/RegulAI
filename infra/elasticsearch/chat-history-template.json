@@ -1,0 +1,168 @@
+{
+  "index_patterns": [
+    "chat-history-*"
+  ],
+  "priority": 200,
+  "version": 1,
+  "_meta": {
+    "description": "RegulAI historial v1"
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "schema_version": {
+          "type": "keyword"
+        },
+        "consulta_id": {
+          "type": "keyword"
+        },
+        "sesion_id": {
+          "type": "keyword"
+        },
+        "endpoint": {
+          "type": "keyword"
+        },
+        "modelo": {
+          "type": "keyword"
+        },
+        "estado": {
+          "type": "keyword"
+        },
+        "error": {
+          "type": "keyword"
+        },
+        "@timestamp": {
+          "type": "date"
+        },
+        "latencia_ms": {
+          "type": "long"
+        },
+        "respuesta": {
+          "type": "text"
+        },
+        "consulta": {
+          "properties": {
+            "municipio": {
+              "type": "keyword"
+            },
+            "ambito": {
+              "type": "keyword"
+            },
+            "sesion_id": {
+              "type": "keyword"
+            },
+            "pregunta": {
+              "type": "text"
+            }
+          }
+        },
+        "fuentes": {
+          "properties": {
+            "id": {
+              "type": "keyword"
+            },
+            "origen": {
+              "type": "keyword"
+            },
+            "boletin": {
+              "type": "keyword"
+            },
+            "vigencia": {
+              "type": "keyword"
+            },
+            "fuente_url": {
+              "type": "keyword"
+            },
+            "norma_id": {
+              "type": "keyword"
+            },
+            "chunk_id": {
+              "type": "keyword"
+            },
+            "municipio": {
+              "type": "keyword"
+            },
+            "rango": {
+              "type": "keyword"
+            },
+            "titulo_norma": {
+              "type": "text"
+            },
+            "articulo": {
+              "type": "text"
+            },
+            "score": {
+              "type": "double"
+            },
+            "fragmento": {
+              "type": "text",
+              "index": false
+            },
+            "fragmento_recortado": {
+              "type": "boolean"
+            }
+          }
+        },
+        "traza": {
+          "properties": {
+            "pasos": {
+              "type": "integer"
+            },
+            "tiempo_ms": {
+              "type": "long"
+            },
+            "motivo_fin": {
+              "type": "keyword"
+            },
+            "herramientas": {
+              "properties": {
+                "herramienta": {
+                  "type": "keyword"
+                },
+                "estado": {
+                  "type": "keyword"
+                },
+                "fuentes": {
+                  "type": "keyword"
+                },
+                "error": {
+                  "type": "keyword"
+                },
+                "paso": {
+                  "type": "integer"
+                },
+                "argumentos": {
+                  "type": "flattened"
+                },
+                "tiempo_ms": {
+                  "type": "long"
+                },
+                "escalado": {
+                  "type": "boolean"
+                },
+                "intentos": {
+                  "properties": {
+                    "rango": {
+                      "type": "keyword"
+                    },
+                    "resultados": {
+                      "type": "integer"
+                    },
+                    "municipio": {
+                      "type": "keyword"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

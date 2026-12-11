@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    container_name: regulai-app
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env.cluster
+    volumes:
+      - /etc/regulai/ca.crt:/etc/regulai/ca.crt:ro
+    restart: unless-stopped
+
+  scraper:
+    image: python:3.11-slim
+    container_name: regulai-scraper
+    profiles: ["ingesta"]
+    working_dir: /app
+    volumes:
+      - ./scraper:/app/scraper
+    env_file:
+      - .env.cluster
+    command: sh -c "pip install --no-cache-dir -r scraper/requirements-scraper.txt && python scraper/scraper.py"

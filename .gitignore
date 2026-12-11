@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+!.env.cluster.example
+*.p12
+*.crt
+*.key
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Modulo scraper (datos generados en ejecucion, no versionar)
+scraper/state.db
+scraper/state.db-*
+data/geo/
+data/raw/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+logs/
+*.log
+.pytest_cache/
+.vscode/
