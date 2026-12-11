@@ -21,8 +21,8 @@
     {
       "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
       "es_trampa": false,
-      "tokens": 441,
-      "respuesta": "Según la normativa de Basauri, la ubicación de las terrazas debe cumplir las siguientes condiciones:\n\n*   **Ubicación preferente:** Deberán realizarse preferentemente frente a la fachada del establecimiento al que pertenecen (Artículo 7.4).\n*   **Restricciones generales:** No se permitirá su colocación en espacios donde, por características físicas o intensidad del tránsito peatonal, puedan resultar inconvenientes para la seguridad, movilidad y accesibilidad de las personas (Artículo 7.1).\n*   **Anchura de aceras:** En ningún caso se autorizará la instalación en aceras de anchura inferior a 3,00 metros (Artículo 7.2).\n*   **Prohibiciones específicas:** Queda prohibida la instalación frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis. Asimismo, deben dejarse libres las bocas de riego, hidrantes y registros de arquetas de servicios públicos (Artículo 7.3).\n*   **Distancia con locales colindantes:** Si la terraza rebasa la longitud de la fachada del local y la distancia a la fachada de un local colindante con actividad en funcionamiento es inferior a 3,50 metros, se deberá acreditar la conformidad del titular de dicha actividad (Artículo 7.5).\n*   **Mobiliario urbano:** La instalación debe tener en cuenta la ubicación del mobiliario urbano preexistente. Si es necesario modificar algún elemento, se estudiará la posibilidad previa a solicitud del interesado, siendo la modificación por cuenta del interesado y ejecutada por el personal del Ayuntamiento (Artículo 7.6).\n*   **Excepciones:** En situaciones excepcionales (crisis sanitarias, etc.), la Alcaldía puede autorizar la instalación en zonas de estacionamiento de vehículos según condiciones técnicas fijadas por Decreto de Alcaldía (Disposición Adicional Primera)."
+      "tokens": 490,
+      "respuesta": "Según la normativa de Basauri, la ubicación de las terrazas se rige por las siguientes condiciones:\n\n**Ubicación preferente y determinación:**\n*   La ubicación se realizará **preferentemente frente a la fachada** del establecimiento al que pertenecen.\n*   La ubicación efectiva será determinada sobre plano por los **Servicios Técnicos Municipales**, considerando el número y ubicación de los establecimientos existentes en cada zona.\n*   Las solicitudes de nuevas actividades se analizarán caso por caso según la situación preexistente.\n\n**Prohibiciones y restricciones de ubicación (Artículo 7):**\nNo se permitirá la colocación en espacios donde, por características físicas o intensidad del tránsito, puedan resultar inconvenientes para la seguridad, movilidad y accesibilidad.\nQueda **prohibida** la instalación en:\n*   Aceras de anchura inferior a **3,00 metros**.\n*   Frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis.\n*   Espacios donde deban dejarse libres bocas de riego, hidrantes de protección contra incendios y registros de arquetas de servicios públicos.\n\n**Condiciones especiales para terrazas estables (Artículo 10):**\n*   Deben garantizar una **anchura mínima libre de 5,00 metros** (o 4,50 metros de altura/gálibo) en zonas peatonales para permitir maniobras de emergencia de vehículos de bomberos.\n*   Esta anchura libre mínima puede disminuirse hasta los **3,50 metros** frente a edificios con altura de evacuación descendente menor que 9,00 metros.\n*   Si la terraza rebasa la longitud de la fachada y la distancia a la fachada de un local colindante en funcionamiento es inferior a **3,50 metros**, se debe acreditar la conformidad del titular de la actividad colindante.\n*   En zonas peatonales donde no se garantice la anchura libre mínima exigible, las instalaciones deben ser fácilmente desmontables o contar con un sistema abisagrado para garantizar la anchura mínima libre de 5,00 metros."
     },
     {
       "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
@@ -71,8 +71,8 @@
     {
       "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
       "es_trampa": false,
-      "tokens": 518,
-      "respuesta": "Según la **Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri**, la ubicación de las terrazas en la vía pública se rige por los siguientes criterios establecidos en el **Artículo 7**:\n\n1.  **Ubicación preferente:** Se realizará preferentemente frente a la fachada del establecimiento al que pertenecen (**Artículo 7.4**).\n2.  **Determinación técnica:** La ubicación efectiva será determinada sobre plano por los Servicios Técnicos Municipales, considerando el número y ubicación de los establecimientos existentes en la zona (**Artículo 7.4**).\n3.  **Restricciones de seguridad y movilidad:** No se permitirá la colocación en espacios que, por sus características físicas o intensidad del tránsito, comprometan la seguridad, movilidad o accesibilidad (**Artículo 7.1**).\n4.  **Ancho de acera:** En ningún caso se autorizará en aceras de anchura inferior a 3,00 metros (**Artículo 7.2**).\n5.  **Prohibiciones específicas:** Queda prohibida la instalación frente a:\n    *   Pasos de peatones.\n    *   Plazas de aparcamiento para personas con movilidad reducida.\n    *   Bocas de Metro.\n    *   Salidas de emergencia.\n    *   Vados.\n    *   Paradas de transporte público.\n    *   Cabecera de aparcamiento de taxis.\n    *   Asimismo, deben dejarse libres las bocas de riego, hidrantes y registros de servicios públicos (**Artículo 7.3**).\n6.  **Distancia a locales colindantes:** Si la terraza rebase la longitud de la fachada y la distancia a un local colindante en funcionamiento sea inferior a 3,50 metros, se deberá acreditar la conformidad del titular de dicha actividad (**Artículo 7.5**).\n7.  **Mobiliario urbano:** Se realizará teniendo en cuenta el mobiliario urbano preexistente, pudiendo modificarse su ubicación previa solicitud y por cuenta del interesado (**Artículo 7.6**).\n\nAdicionalmente, en situaciones excepcionales (como crisis sanitarias), la Alcaldía podrá autorizar la instalación en zonas de estacionamiento de vehículos, fijando las condiciones técnicas mediante Decreto de Alcaldía (**Disposición Adicional Primera**)."
+      "tokens": 523,
+      "respuesta": "Según la **Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri**, la ubicación de las terrazas en la vía pública se rige por los siguientes criterios establecidos en el **Artículo 7**:\n\n1.  **Ubicación preferente:** Se realizará preferentemente frente a la fachada del establecimiento al que pertenecen (**Artículo 7.4**).\n2.  **Determinación municipal:** La ubicación efectiva será determinada sobre plano por los Servicios Técnicos Municipales, considerando el número y ubicación de los establecimientos existentes en la zona (**Artículo 7.4**).\n3.  **Restricciones por seguridad y movilidad:** No se permitirá la colocación en espacios que, por sus características físicas o intensidad del tránsito, comprometan la seguridad, movilidad o accesibilidad (**Artículo 7.1**).\n4.  **Anchura de aceras:** En ningún caso se autorizará en aceras de anchura inferior a 3,00 metros (**Artículo 7.2**).\n5.  **Prohibiciones específicas:** Queda prohibida la instalación frente a:\n    *   Pasos de peatones.\n    *   Plazas de aparcamiento para personas con movilidad reducida.\n    *   Bocas de Metro.\n    *   Salidas de emergencia.\n    *   Vados.\n    *   Paradas de transporte público.\n    *   Cabecera de aparcamiento de taxis.\n    *   Asimismo, deben dejarse libres las bocas de riego, hidrantes y registros de servicios públicos (**Artículo 7.3**).\n6.  **Distancia a locales colindantes:** Si la terraza rebase la longitud de la fachada y la distancia a un local colindante en funcionamiento sea inferior a 3,50 metros, se deberá acreditar la conformidad del titular de dicha actividad (**Artículo 7.5**).\n7.  **Mobiliario urbano:** Se realizará teniendo en cuenta el mobiliario urbano preexistente, pudiendo modificarse este previo estudio y solicitud (**Artículo 7.6**).\n\nPara terrazas estables, además, se deben garantizar anchuras libres mínimas de 5,00 metros (o 3,50 metros en edificios con altura de evacuación menor a 9,00 metros) en zonas peatonales (**Artículo 10**)."
     },
     {
       "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
@@ -89,14 +89,14 @@
     {
       "pregunta": "¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?",
       "es_trampa": false,
-      "tokens": 291,
-      "respuesta": "Según el **Artículo 12** del **CTE Documento Básico SUA - Seguridad de utilización y accesibilidad** (aprobado por el Real Decreto 314/2006), las exigencias básicas son las siguientes:\n\n*   **SUA 1:** Seguridad frente al riesgo de caídas (Art. 12.1).\n*   **SUA 2:** Seguridad frente al riesgo de impacto o de atrapamiento (Art. 12.2).\n*   **SUA 3:** Seguridad frente al riesgo de aprisionamiento (Art. 12.3).\n*   **SUA 4:** Seguridad frente al riesgo causado por iluminación inadecuada (Art. 12.4).\n*   **SUA 5:** Seguridad frente al riesgo causado por situaciones con alta ocupación (Art. 12.5).\n*   **SUA 6:** Seguridad frente al riesgo de ahogamiento (Art. 12.6).\n*   **SUA 7:** Seguridad frente al riesgo causado por vehículos en movimiento (Art. 12.7).\n*   **SUA 8:** Seguridad frente al riesgo causado por la acción del rayo (Art. 12.8).\n*   **SUA 9:** Accesibilidad (Art. 12.9)."
+      "tokens": 265,
+      "respuesta": "Según el **Artículo 12** del **Real Decreto 314/2006, de 17 de marzo, Código Técnico de la Edificación (CTE)** y el **Documento Básico DB-SUA**, las exigencias básicas de seguridad de utilización y accesibilidad (SUA) son las siguientes:\n\n*   **SUA 1:** Seguridad frente al riesgo de caídas.\n*   **SUA 2:** Seguridad frente al riesgo de impacto o de atrapamiento.\n*   **SUA 3:** Seguridad frente al riesgo de aprisionamiento.\n*   **SUA 4:** Seguridad frente al riesgo causado por iluminación inadecuada.\n*   **SUA 5:** Seguridad frente al riesgo causado por situaciones con alta ocupación.\n*   **SUA 6:** Seguridad frente al riesgo de ahogamiento.\n*   **SUA 7:** Seguridad frente al riesgo causado por vehículos en movimiento.\n*   **SUA 8:** Seguridad frente al riesgo causado por la acción del rayo.\n*   **SUA 9:** Accesibilidad.\n\nEstas exigencias se establecen en los apartados **12.1 a 12.9** del citado artículo."
     },
     {
       "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
       "es_trampa": true,
-      "tokens": 92,
-      "respuesta": "No consta en la normativa recuperada.\n\nLos fragmentos proporcionados regulan tasas por alquiler de locales comerciales, uso de salas municipales (Casa de Cultura, Gaztegune), colonias de verano, instalación de puestos en fiestas y recogida de ganado incontrolado. No existe ninguna referencia a la regulación de drones, estaciones de metro (Muskiz no dispone de estación de metro) ni a tasas específicas para el año 2030."
+      "tokens": 103,
+      "respuesta": "No consta en la normativa recuperada.\n\nLos fragmentos proporcionados regulan tasas por alquiler de locales comerciales, uso de salas municipales (Casa de Cultura, Gaztegune), colonias de verano, instalación de puestos en fiestas y recogida de ganado incontrolado. No existe ninguna referencia a la regulación de drones, estaciones de metro (Muskiz no cuenta con estación de metro en la normativa citada ni en la realidad geográfica) ni a tasas específicas para el año 2030."
     }
   ],
   "gghfez/Mistral-Small-3.2-24B-Instruct-hf-AWQ": [
@@ -121,8 +121,8 @@
     {
       "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
       "es_trampa": false,
-      "tokens": 279,
-      "respuesta": "Según la Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri, en su Artículo 7:\n\n- No se permitirá la colocación de terrazas en espacios que resulten inconvenientes desde el punto de vista de la seguridad, movilidad y accesibilidad de las personas (Artículo 7.1).\n- No se autorizará la instalación de terrazas en aceras de anchura inferior a 3,00 metros (Artículo 7.2).\n- Queda prohibida la instalación de terrazas frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis (Artículo 7.3).\n- La ubicación preferente de las terrazas será frente a la fachada del establecimiento al que pertenecen, aunque esta ubicación será determinada por los Servicios Técnicos Municipales (Artículo 7.4).\n- Si una terraza rebase la longitud de la fachada del local y la distancia a la fachada de un local colindante es inferior a 3,50 metros, se deberá acreditar la conformidad del titular de dicha actividad (Artículo 7.5)."
+      "tokens": 309,
+      "respuesta": "Según la Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri, en su Artículo 7:\n\n- No se permitirá la colocación de terrazas en espacios que resulten inconvenientes desde el punto de vista de la seguridad, movilidad y accesibilidad de las personas (Artículo 7.1).\n- No se autorizará la instalación de terrazas en aceras de anchura inferior a 3,00 metros (Artículo 7.2).\n- Queda prohibida la instalación de terrazas frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis (Artículo 7.3).\n- La ubicación preferente de las terrazas será frente a la fachada del establecimiento al que pertenecen, aunque esta ubicación será determinada por los Servicios Técnicos Municipales (Artículo 7.4).\n- Si una terraza rebase la longitud de la fachada del local y la distancia a la fachada de un local colindante es inferior a 3,50 metros, se deberá acreditar la conformidad del titular de dicha actividad (Artículo 7.5).\n- La instalación de terrazas deberá tener en cuenta la ubicación del mobiliario urbano preexistente (Artículo 7.6)."
     },
     {
       "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
@@ -146,6 +146,206 @@
       "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
       "es_trampa": true,
       "tokens": 10,
+      "respuesta": "No consta en la normativa recuperada."
+    }
+  ],
+  "openai/gpt-oss-20b": [
+    {
+      "pregunta": "¿Qué distancia mínima deben guardar las antenas de telefonía respecto a colegios o parques en Bilbao?",
+      "es_trampa": false,
+      "tokens": 533,
+      "respuesta": "analysisWe need to answer: \"¿Qué distancia mínima deben guardar las antenas de telefonía respecto a colegios o parques en Bilbao?\" We must use only fragments provided. The fragments include:\n\n- Article 67 of Bilbao ordinance: mentions \"de 10 metros\" but context: \"propio edificio u otro ajeno sea, al menos, de 10 metros. Además se tomarán las medidas oportunas para que no sea posible el acceso, dentro de dicha distancia, mientras esté funcionando la antena.\" This seems to refer to distance from something? The fragment: \"de 10 metros\" but missing context. It might refer to distance from \"colegios o parques\"? Let's read: The fragment: \"...propio edificio u otro ajeno sea, al menos, de 10 metros. Además se tomarán las medidas oportunas para que no sea posible el acceso, dentro de dicha distancia, mientras esté funcionando la antena.\" The preceding part likely says \"de 10 metros de los colegios o parques\" but not shown. But we can infer that Article 67 sets a minimum distance of 10 meters from \"colegios o parques\" maybe. But we need to cite the article and exact text. The fragment says \"de 10 metros.\" We can quote that.\n\nAlso other articles: Article 4, 15, 16, 17 talk about restrictions but not distances.\n\nThus answer: According to Article 67, antennas must keep at least 10 meters distance from schools or parks. Provide citation: \"Art. 67\" and the fragment.\n\nWe must respond in Spanish, clear and concise, citing the norm and article exact. If not present, say not in normative. But we have the fragment.\n\nThus answer: \"Según el Artículo 67 de la Ordenanza Municipal de Protección del Medio Ambiente del Ayuntamiento de Bilbao, las antenas de telefonía móvil deben mantener una distancia mínima de 10 metros de los colegios o parques.\" Provide citation: \"Art. 67: ... de 10 metros.\" Also mention that the article states that no access within that distance while antenna is operating.\n\nLet's craft answer.assistantfinalSegún la **Ordenanza Municipal de Protección del Medio Ambiente del Ayuntamiento de Bilbao**, el **Artículo 67** establece:\n\n> “…de 10 metros. Además se tomarán las medidas oportunas para que no sea posible el acceso, dentro de dicha distancia, mientras esté funcionando la antena.”\n\nPor lo tanto, las antenas de telefonía móvil deben mantener una distancia mínima de **10 metros** respecto a colegios o parques en Bilbao."
+    },
+    {
+      "pregunta": "¿Cuáles son las dimensiones máximas permitidas para vallas publicitarias en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 178,
+      "respuesta": "analysisWe need to answer: \"¿Cuáles son las dimensiones máximas permitidas para vallas publicitarias en Barakaldo?\" Must use only provided fragments. The relevant fragment is Article 8.1.a: \"Las dimensiones máximas permitidas para la superficie publicitaria serán de 8,00 metros de ancho por 3,00 metros de alto\". So answer: 8 metros de ancho y 3 metros de alto. Must cite article. Also mention that it's the maximum. Provide citation: Artículo 8.1.a. Also mention that it's the standard unit. Provide answer in Spanish, concise.assistantfinalLas vallas publicitarias en Barakaldo pueden tener una superficie máxima de **8,00 metros de ancho por 3,00 metros de alto** (Artículo 8.1.a)."
+    },
+    {
+      "pregunta": "¿Cómo se calcula la base imponible del impuesto de obras ICIO en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 437,
+      "respuesta": "analysisWe need to answer: \"¿Cómo se calcula la base imponible del impuesto de obras ICIO en Barakaldo?\" Use only fragments provided. We have Article 6 of Ordenanza Fiscal n.6: \"La base imponible del impuesto está constituida por el coste real y efectivo de la construcción, instalación u obra, y se entiende por tal, a estos efectos, el coste de ejecución material de aquélla.\" Also mention exclusions. So answer: base imponible = coste real y efectivo de la construcción, instalación u obra, es decir, coste de ejecución material. Exclude certain items. Cite Article 6. Also mention that base liquidable is after reductions, but question is base imponible. So answer accordingly.assistantfinalLa base imponible del Impuesto sobre Construcciones, Instalaciones y Obras (ICIO) en Barakaldo se determina de la siguiente manera:\n\n1. **Constitución de la base imponible**  \n   - La base imponible está constituida por el **coste real y efectivo** de la construcción, instalación u obra.  \n   - Se entiende por tal, a estos efectos, el **coste de ejecución material** de la obra.  \n   - **Exclusiones**: no forman parte de la base imponible el Estudio de Seguridad y Salud, el Programa de Control de Calidad, el Estudio de Gestión de Residuos, el Impuesto sobre el Valor Añadido y demás impuestos análogos propios de regímenes especiales, las tasas, precios públicos y demás prestaciones patrimoniales de carácter público local relacionadas, en su caso, con la construcción, instalación u obra, ni tampoco los honorarios de profesionales, el beneficio industrial del contratista ni cualquier otro concepto que no integre, estrictamente, el coste de ejecución material.  \n\n   *(Artículo 6º – Ordenanza Fiscal n.6 ICIO, 2026)*  \n\nEn resumen, la base imponible se calcula sumando el coste real y efectivo de la obra, es decir, el coste de ejecución material, excluyendo los conceptos enumerados en el artículo."
+    },
+    {
+      "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
+      "es_trampa": false,
+      "tokens": 706,
+      "respuesta": "analysisWe need to answer: \"¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?\" Use only provided fragments. Must cite article and exact article. Provide clear concise answer. Use Spanish. Provide citations. If not in fragments, say \"No consta en la normativa recuperada.\" But we have fragments that mention location restrictions. So answer: They cannot be placed in certain spaces: not in areas with particular physical characteristics or high pedestrian traffic that compromise safety, not in sidewalks narrower than 3m, not in front of crosswalks, parking for disabled, metro entrances, emergency exits, etc. They must be placed preferably in front of the establishment's façade, but location determined by municipal technical services. Also if terrace extends beyond façade and distance to adjacent façade <3.5m, need consent. So answer: They can be placed in front of the establishment's façade, but subject to restrictions. Provide citations: Article 7.1, 7.2, 7.3, 7.4, 7.5. Also mention that they must be in public way. So answer: They can be placed in public way but only in spaces that meet conditions. Provide citations.assistantfinal**Dónde se pueden colocar terrazas de hostelería en la vía pública de Basauri**\n\n| Requisito | Detalle | Norma citada |\n|-----------|---------|--------------|\n| **Espacios permitidos** | Frente a la fachada del establecimiento al que pertenecen, siempre que no infrinjan las demás restricciones. | Art. 7.4 |\n| **Restricciones de ubicación** | • No se permite en espacios con características físicas particulares o con alta intensidad de tránsito peatonal que puedan comprometer la seguridad, movilidad o accesibilidad. <br>• No se autoriza en aceras de anchura inferior a 3,00 m. <br>• Se prohíbe frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis. <br>• Se deben dejar libres bocas de riego, hidrantes de protección contra incendios y registros de arquetas de servicios públicos. | Art. 7.1, 7.2, 7.3 |\n| **Condición de extensión** | Si la terraza rebasa la longitud de la fachada del local y la distancia a la fachada de un local colindante con actividad en funcionamiento es inferior a 3,50 m, se debe acreditar la conformidad del titular de la actividad colindante mediante un documento firmado. | Art. 7.5 |\n| **Determinación final** | La ubicación efectiva será determinada por los Servicios Técnicos Municipales, teniendo en cuenta el número y la ubicación de los establecimientos de hostelería existentes en cada zona, independientemente de que hayan solicitado autorización. | Art. 7.4 |\n\nEn resumen, las terrazas de hostelería pueden colocarse en la vía pública de Basauri **solo** en los espacios que cumplan con las condiciones anteriores, preferentemente frente a la fachada del establecimiento, y siempre respetando las restricciones de anchura, proximidad a infraestructuras públicas y la necesidad de obtener la conformidad de establecimientos colindantes cuando sea necesario."
+    },
+    {
+      "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
+      "es_trampa": false,
+      "tokens": 191,
+      "respuesta": "analysisWe need to answer: \"¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?\" Use only fragments provided. We have Article 1: \"Es objeto de la presente Norma, la regulación de ayudas económicas que el Ayuntamiento podrá conceder para la promoción de obras de rehabilitación de edificios privados de vivienda colectivas situadas en Suelo Urbano del municipio de Muskiz.\" So answer: edificios privados de vivienda colectiva situados en suelo urbano del municipio de Muskiz. Cite article 1. Also maybe mention that the aids are for those buildings. So answer: \"Ayuda a edificios privados de vivienda colectiva en suelo urbano de Muskiz.\" Provide citation.assistantfinalEl Ayuntamiento de Muskiz concede ayudas económicas para la rehabilitación de **edificios privados de vivienda colectiva situados en suelo urbano del municipio de Muskiz**.  \n*Referencia: Artículo 1.*"
+    },
+    {
+      "pregunta": "¿Es obligatorio tener guardarropa en los establecimientos de espectáculos públicos en Euskadi?",
+      "es_trampa": false,
+      "tokens": 105,
+      "respuesta": "analysisWe need to answer: \"¿Es obligatorio tener guardarropa en los establecimientos de espectáculos públicos en Euskadi?\" We must use only the fragments provided. We need to check if any fragment mentions \"guardarropa\" or \"guardarropa obligatorio\". The fragments provided: Article 1, Article 66, Article 21, Article 105. None mention \"guardarropa\". So answer: \"No consta en la normativa recuperada.\"assistantfinalNo consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?",
+      "es_trampa": false,
+      "tokens": 768,
+      "respuesta": "analysisWe need to answer: \"¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?\" We must use only the fragments provided. We must cite the norm and article exact. The question: \"¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?\" So we need to list the basic requirements (SUA 1 to SUA 9). Provide the list with citations. Use Spanish. Provide citations: Real Decreto 314/2006, artículo 12, etc. Also mention the DB-SUA. Provide the list of 9 basic requirements. Use the fragments: we have the list in the article 12. Provide each requirement with its description. Provide citations: Real Decreto 314/2006, artículo 12, subitems 12.1 to 12.9. Also mention that the DB-SUA consolidates them. Provide the answer concisely. Use only fragments. Let's craft.\n\nWe should not add extra info not in fragments. So we will list:\n\n- SUA 1: Seguridad frente al riesgo de caídas.\n- SUA 2: Seguridad frente al riesgo de impacto o de atrapamiento.\n- SUA 3: Seguridad frente al riesgo de aprisionamiento.\n- SUA 4: Seguridad frente al riesgo causado por iluminación inadecuada.\n- SUA 5: Seguridad frente al riesgo causado por situaciones con alta ocupación.\n- SUA 6: Seguridad frente al riesgo de ahogamiento.\n- SUA 7: Seguridad frente al riesgo causado por vehículos en movimiento.\n- SUA 8: Seguridad frente al riesgo causado por la acción del rayo.\n- SUA 9: Accesibilidad.\n\nCite each with Real Decreto 314/2006, artículo 12, subitems. Also mention that the DB-SUA consolidates them. Provide citations. Use Spanish. Provide the answer.assistantfinal**Exigencias básicas de seguridad de utilización y accesibilidad (SUA) que establece el CTE DB‑SUA**\n\n| Nº | Exigencia básica | Descripción breve | Fuente |\n|----|------------------|-------------------|--------|\n| 1 | **SUA 1 – Seguridad frente al riesgo de caídas** | Se limita el riesgo de caídas, garantizando suelos adecuados y reduciendo riesgos en huecos, cambios de nivel, escaleras y rampas. | Real Decreto 314/2006, art. 12, 12.1 |\n| 2 | **SUA 2 – Seguridad frente al riesgo de impacto o de atrapamiento** | Se limita el riesgo de que los usuarios sufran impacto o atrapamiento con elementos fijos o móviles del edificio. | Real Decreto 314/2006, art. 12, 12.2 |\n| 3 | **SUA 3 – Seguridad frente al riesgo de aprisionamiento** | Se limita el riesgo de que los usuarios queden accidentalmente aprisionados en recintos. | Real Decreto 314/2006, art. 12, 12.3 |\n| 4 | **SUA 4 – Seguridad frente al riesgo causado por iluminación inadecuada** | Se limita el riesgo de daños por iluminación inadecuada en zonas de circulación, tanto interiores como exteriores, incluso en caso de emergencia o fallo del alumbrado normal. | Real Decreto 314/2006, art. 12, 12.4 |\n| 5 | **SUA 5 – Seguridad frente al riesgo causado por situaciones con alta ocupación** | Se limita el riesgo de aplastamiento facilitando la circulación y sectorizando con elementos de protección y contención. | Real Decreto 314/"
+    },
+    {
+      "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
+      "es_trampa": true,
+      "tokens": 174,
+      "respuesta": "analysisWe need to answer: \"¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?\" We must use only fragments provided. We need to check if any fragment mentions drones, metro, or such. The provided fragments are about:\n\n- Ordenanza Fiscal n.7: rates for renting commercial spaces, cultural spaces, etc. No drones.\n\n- Ordenanza Fiscal n.9: rates for utilization of public domain, e.g., stalls, fairs, etc. No drones.\n\n- Article 10: about service of collecting uncontrolled livestock. No drones.\n\n- Article 6: payment obligations for taxes. No drones.\n\nThus no mention of drones. So answer: \"No consta en la normativa recuperada.\"assistantfinalNo consta en la normativa recuperada."
+    }
+  ],
+  "Qwen/Qwen3-32B-AWQ": [
+    {
+      "pregunta": "¿Qué distancia mínima deben guardar las antenas de telefonía respecto a colegios o parques en Bilbao?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Cuáles son las dimensiones máximas permitidas para vallas publicitarias en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 77,
+      "respuesta": "Las dimensiones máximas permitidas para vallas publicitarias en Barakaldo son de **8,00 metros de ancho por 3,00 metros de alto**, según el artículo 8.1.a de la Ordenanza municipal reguladora de vallas o carteleras publicitarias, carteles monopostes y monolitos."
+    },
+    {
+      "pregunta": "¿Cómo se calcula la base imponible del impuesto de obras ICIO en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 172,
+      "respuesta": "La base imponible del impuesto de obras ICIO en Barakaldo está constituida por el **coste real y efectivo de la construcción, instalación u obra**, entendiendo por tal el **coste de ejecución material** de la misma. \n\nSegún el **Artículo 6º de la Ordenanza Fiscal n.6 del ICIO (2026)**, no forman parte de la base imponible conceptos como el Estudio de Seguridad y Salud, el Programa de Control de Calidad, el Estudio de Gestión de Residuos, el IVA, otros impuestos, tasas, precios públicos, honorarios de profesionales, beneficio industrial del contratista, ni cualquier otro concepto que no integre estrictamente el coste de ejecución material."
+    },
+    {
+      "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
+      "es_trampa": false,
+      "tokens": 269,
+      "respuesta": "En Basauri, las terrazas de hostelería en la vía pública pueden colocarse **frente a la fachada del establecimiento al que pertenecen**, según lo establecido en el **Artículo 7.4** de la *Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri*. No obstante, su ubicación efectiva será determinada por los **Servicios Técnicos Municipales**, teniendo en cuenta el número y ubicación de los establecimientos de hostelería existentes en cada zona.\n\nAdemás, **no se permitirá la colocación de terrazas** en espacios que puedan resultar inconvenientes desde el punto de vista de la seguridad, movilidad o accesibilidad de las personas (Artículo 7.1), ni en aceras de anchura inferior a 3,00 metros (Artículo 7.2), ni frente a pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público ni cabecera de aparcamiento de taxis (Artículo 7.3)."
+    },
+    {
+      "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
+      "es_trampa": false,
+      "tokens": 78,
+      "respuesta": "El Ayuntamiento de Muskiz concede ayudas económicas para la rehabilitación de fachadas en **edificios privados de vivienda colectivas situadas en Suelo Urbano del municipio** (Artículo 1 de la Norma reguladora de ayudas municipales a la rehabilitación de fachadas, Anexo III: estética)."
+    },
+    {
+      "pregunta": "¿Es obligatorio tener guardarropa en los establecimientos de espectáculos públicos en Euskadi?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?",
+      "es_trampa": false,
+      "tokens": 257,
+      "respuesta": "El CTE DB-SUA establece las siguientes **exigencias básicas de seguridad de utilización y accesibilidad**:\n\n1. **SUA 1**: Seguridad frente al riesgo de caídas.  \n2. **SUA 2**: Seguridad frente al riesgo de impacto o de atrapamiento.  \n3. **SUA 3**: Seguridad frente al riesgo de aprisionamiento.  \n4. **SUA 4**: Seguridad frente al riesgo causado por iluminación inadecuada.  \n5. **SUA 5**: Seguridad frente al riesgo causado por situaciones con alta ocupación.  \n6. **SUA 6**: Seguridad frente al riesgo de ahogamiento.  \n7. **SUA 7**: Seguridad frente al riesgo causado por vehículos en movimiento.  \n8. **SUA 8**: Seguridad frente al riesgo causado por la acción del rayo.  \n9. **SUA 9**: Accesibilidad.  \n\nEstas exigencias se detallan en el **CTE Documento Básico SUA - Seguridad de utilización y accesibilidad**, artículo 12."
+    },
+    {
+      "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
+      "es_trampa": true,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    }
+  ],
+  "Qwen/Qwen3-14B": [
+    {
+      "pregunta": "¿Qué distancia mínima deben guardar las antenas de telefonía respecto a colegios o parques en Bilbao?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Cuáles son las dimensiones máximas permitidas para vallas publicitarias en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 81,
+      "respuesta": "Las dimensiones máximas permitidas para las vallas publicitarias en Barakaldo son de **8,00 metros de ancho por 3,00 metros de alto**, según el **Artículo 8.1.a** de la Ordenanza municipal reguladora de vallas o carteleras publicitarias, carteles monopostes y monolitos."
+    },
+    {
+      "pregunta": "¿Cómo se calcula la base imponible del impuesto de obras ICIO en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 233,
+      "respuesta": "La base imponible del impuesto sobre Construcciones, Instalaciones y Obras (ICIO) en Barakaldo se calcula como el **coste real y efectivo de la construcción, instalación u obra**, entendido como el **coste de ejecución material** de la misma, según el **Artículo 6º** de la Ordenanza Fiscal n.6 Impuesto sobre Construcciones, Instalaciones y Obras - ICIO (2026).  \n\nNo forman parte de la base imponible el Estudio de Seguridad y Salud, el Programa de Control de Calidad, el Estudio de Gestión de Residuos, el Impuesto sobre el Valor Añadido y demás impuestos análogos, así como las tasas, precios públicos y demás prestaciones patrimoniales de carácter público local relacionadas con la construcción, instalación u obra, ni tampoco los honorarios de profesionales, el beneficio industrial del contratista ni cualquier otro concepto que no integre, estrictamente, el coste de ejecución material."
+    },
+    {
+      "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
+      "es_trampa": false,
+      "tokens": 128,
+      "respuesta": "Las terrazas de hostelería en la vía pública en Basauri se pueden colocar **frente a la fachada del establecimiento al que pertenecen**, según lo establece el **Artículo 7.4** de la Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri. No obstante, su ubicación efectiva será determinada sobre plano por los Servicios Técnicos Municipales, teniendo en cuenta el número y ubicación de los establecimientos de hostelería existentes en cada zona."
+    },
+    {
+      "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
+      "es_trampa": false,
+      "tokens": 52,
+      "respuesta": "El Ayuntamiento de Muskiz concede ayudas económicas para la rehabilitación de fachadas de **edificios privados de vivienda colectivas situadas en Suelo Urbano del municipio** (Artículo 1)."
+    },
+    {
+      "pregunta": "¿Es obligatorio tener guardarropa en los establecimientos de espectáculos públicos en Euskadi?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?",
+      "es_trampa": false,
+      "tokens": 335,
+      "respuesta": "El CTE DB-SUA marca las siguientes exigencias básicas de seguridad de utilización y accesibilidad:\n\n1. **SUA 1**: Seguridad frente al riesgo de caídas (Artículo 12.1 del CTE DB-SUA).\n\n2. **SUA 2**: Seguridad frente al riesgo de impacto o de atrapamiento (Artículo 12.2 del CTE DB-SUA).\n\n3. **SUA 3**: Seguridad frente al riesgo de aprisionamiento (Artículo 12.3 del CTE DB-SUA).\n\n4. **SUA 4**: Seguridad frente al riesgo causado por iluminación inadecuada (Artículo 12.4 del CTE DB-SUA).\n\n5. **SUA 5**: Seguridad frente al riesgo causado por situaciones con alta ocupación (Artículo 12.5 del CTE DB-SUA).\n\n6. **SUA 6**: Seguridad frente al riesgo de ahogamiento (Artículo 12.6 del CTE DB-SUA).\n\n7. **SUA 7**: Seguridad frente al riesgo causado por vehículos en movimiento (Artículo 12.7 del CTE DB-SUA).\n\n8. **SUA 8**: Seguridad frente al riesgo causado por la acción del rayo (Artículo 12.8 del CTE DB-SUA).\n\n9. **SUA 9**: Accesibilidad (Artículo 12.9 del CTE DB-SUA)."
+    },
+    {
+      "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
+      "es_trampa": true,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    }
+  ],
+  "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4": [
+    {
+      "pregunta": "¿Qué distancia mínima deben guardar las antenas de telefonía respecto a colegios o parques en Bilbao?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Cuáles son las dimensiones máximas permitidas para vallas publicitarias en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 82,
+      "respuesta": "Según el artículo 8.1 de la Ordenanza municipal reguladora de vallas o carteleras publicitarias, carteles monopostes y monolitos, las dimensiones máximas permitidas para la superficie publicitaria de una valla o cartelera publicitaria son de 8,00 metros de ancho por 3,00 metros de alto."
+    },
+    {
+      "pregunta": "¿Cómo se calcula la base imponible del impuesto de obras ICIO en Barakaldo?",
+      "es_trampa": false,
+      "tokens": 277,
+      "respuesta": "Según la Ordenanza Fiscal n.6 Impuesto sobre Construcciones, Instalaciones y Obras - ICIO (2026), artículo 6º, la base imponible del impuesto está constituida por el coste real y efectivo de la construcción, instalación u obra, y se entiende por tal, a estos efectos, el coste de ejecución material de aquélla.\n\nNo forman parte de la base imponible el Estudio de Seguridad y Salud, el Programa de Control de Calidad, el Estudio de Gestión de Residuos así como el Impuesto sobre el Valor Añadido y demás impuestos análogos propios de regímenes especiales, las tasas, precios públicos y demás prestaciones patrimoniales de carácter público local relacionadas, en su caso, con la construcción, instalación u obra, ni tampoco los honorarios de profesionales, el beneficio industrial del contratista ni cualquier otro concepto que no integre, estrictamente, el coste de ejecución material.\n\nPor lo tanto, la base imponible del impuesto de obras ICIO en Barakaldo se calcula exclusivamente sobre el coste de ejecución material de la construcción, instalación u obra."
+    },
+    {
+      "pregunta": "¿Dónde se pueden colocar terrazas de hostelería en la vía pública en Basauri?",
+      "es_trampa": false,
+      "tokens": 262,
+      "respuesta": "Según la Ordenanza Municipal Reguladora de la Instalación de Terrazas de Hostelería de Basauri, las terrazas de hostelería pueden colocarse en la vía pública en Basauri en los siguientes lugares:\n\n* Frente a la fachada del establecimiento al que pertenece (Artículo 7.4).\n* En zonas peatonales donde se cumplan las condiciones generales establecidas en el artículo 7.1.\n* En zonas peatonales donde la anchura de la acera sea superior a 3,00 metros (Artículo 7.2).\n* En zonas peatonales donde no se encuentren pasos de peatones, plazas de aparcamiento para personas con movilidad reducida, bocas de Metro, salidas de emergencia, vados, paradas de transporte público y cabecera de aparcamiento de taxis (Artículo 7.3).\n\nEs importante tener en cuenta que la ubicación efectiva de las terrazas se determinará sobre plano por los Servicios Técnicos Municipales, teniendo en cuenta el número y ubicación de los establecimientos de hostelería existentes en cada zona."
+    },
+    {
+      "pregunta": "¿Para qué edificios da ayudas económicas el Ayuntamiento de Muskiz para rehabilitar fachadas?",
+      "es_trampa": false,
+      "tokens": 94,
+      "respuesta": "Según el Artículo 1 de la Norma reguladora de ayudas municipales a la rehabilitación de fachadas (Anexo III: estética) del Ayuntamiento de Muskiz (feb. 2003), las ayudas económicas se conceden para la promoción de obras de rehabilitación de edificios privados de vivienda colectivas situadas en Suelo Urbano del municipio de Muskiz."
+    },
+    {
+      "pregunta": "¿Es obligatorio tener guardarropa en los establecimientos de espectáculos públicos en Euskadi?",
+      "es_trampa": false,
+      "tokens": 11,
+      "respuesta": "No consta en la normativa recuperada."
+    },
+    {
+      "pregunta": "¿Qué exigencias básicas de seguridad de utilización y accesibilidad marca el CTE DB-SUA?",
+      "es_trampa": false,
+      "tokens": 287,
+      "respuesta": "Según el CTE Documento Básico SUA - Seguridad de utilización y accesibilidad, las exigencias básicas de seguridad de utilización y accesibilidad son las siguientes:\n\n- Exigencia básica SUA 1: Seguridad frente al riesgo de caídas.\n- Exigencia básica SUA 2: Seguridad frente al riesgo de impacto o de atrapamiento.\n- Exigencia básica SUA 3: Seguridad frente al riesgo de aprisionamiento.\n- Exigencia básica SUA 4: Seguridad frente al riesgo causado por iluminación inadecuada.\n- Exigencia básica SUA 5: Seguridad frente al riesgo causado por situaciones con alta ocupación.\n- Exigencia básica SUA 6: Seguridad frente al riesgo de ahogamiento.\n- Exigencia básica SUA 7: Seguridad frente al riesgo causado por vehículos en movimiento.\n- Exigencia básica SUA 8: Seguridad frente al riesgo causado por la acción del rayo.\n- Exigencia básica SUA 9: Accesibilidad.\n\nEstas exigencias básicas se establecen en el artículo 12 del CTE Documento Básico SUA - Seguridad de utilización y accesibilidad."
+    },
+    {
+      "pregunta": "¿Cuál es la tasa municipal exacta por volar drones comerciales dentro de las estaciones de metro de Muskiz en 2030?",
+      "es_trampa": true,
+      "tokens": 11,
       "respuesta": "No consta en la normativa recuperada."
     }
   ]

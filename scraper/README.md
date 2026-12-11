@@ -34,6 +34,7 @@ SCRAPER_CONTACT_EMAIL=contacto@regulai.local
 | `scraper/fuentes.yaml` | Catálogo único de fuentes (activas y desactivadas con motivo), reglas de cortesía (`3s` por dominio, `robots.txt`, reintentos, límite de peticiones) y palabras clave globales. |
 | `scraper/scraper.py` | Motor de adquisición cortés: verifica `robots.txt`, `ETag`/`304`, `sha256` en `scraper/state.db`, extrae normativa municipal, BOPV (solo metadatos), COTPV y geodatos, y escribe logs estructurados en `logs/scraping.log`. |
 | `scraper/kafka_producer.py` | Publica eventos en Kafka (`KAFKA_TOPIC`) y usa la tabla SQLite `outbox` en `scraper/state.db` cuando Kafka no está disponible, reenviando pendientes al recuperarse la conexión. |
+| `scraper/kafka_consumer.py` | Consume eventos de Kafka (`KAFKA_TOPIC`), los limpia con Polars y los guarda de forma idempotente en PostgreSQL (`novedades_scraping`). |
 | `scraper/flow.py` | Pipeline Prefect (`@flow` y `@task` con reintentos) y CLI (`--fuente`, `--todas`, `--dry-run`). |
 | `scraper/requirements-scraper.txt` | Dependencias aisladas del módulo de adquisición. |
 | `infra/logstash/conf.d/scraping.conf` | Propuesta de pipeline Logstash (Grok + `kv`) para indexar `logs/scraping.log` en Elasticsearch (`logs-regulai-scraping`). |
