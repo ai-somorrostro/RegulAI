@@ -1,0 +1,5 @@
+- pipeline.id: regulai
+  path.config: "/etc/logstash/conf.d/regulai.conf"
+
+- pipeline.id: scraping
+  path.config: "/etc/logstash/conf.d/scraping.conf"

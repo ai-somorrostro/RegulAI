@@ -9,5 +9,4 @@ setup.template.settings:
 output.elasticsearch:
   hosts: ["https://192.168.136.233:9200", "https://192.168.136.246:9200", "https://192.168.136.186:9200"]
   ssl.certificate_authorities: ["/etc/metricbeat/certs/ca.crt"]
-  username: "elastic"
-  password: "${ES_ELASTIC_PASSWORD}"
+  api_key: "${ES_API_KEY_METRICBEAT}"
