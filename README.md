@@ -95,7 +95,6 @@ Asistente RAG agéntico y 100 % local sobre normativa urbanística y de activida
    ```bash
    docker compose down
    ```
-<<<<<<< HEAD
 
 ---
 
