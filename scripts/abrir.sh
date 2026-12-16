@@ -30,7 +30,7 @@ if is_listening 8088; then
   echo "API + Web ya está activa en :8088 (no se abre otra)."
 else
   echo "Arrancando API + Web en :8088..."
-  nohup "$PY" -m uvicorn app.api:app --host 127.0.0.1 --port 8088 > "$API_LOG" 2>&1 < /dev/null &
+  nohup "$PY" -m uvicorn app.api:app --host "${API_HOST:-0.0.0.0}" --port 8088 > "$API_LOG" 2>&1 < /dev/null &
   for _ in $(seq 1 15); do
     if curl -sf http://127.0.0.1:8088/health >/dev/null 2>&1; then
       echo "API + Web lista."
