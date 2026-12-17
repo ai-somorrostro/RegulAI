@@ -2,6 +2,10 @@
 
 Despliegue en 5 VMs Ubuntu 24.04.5 LTS con Elastic Stack `8.19.26` (TLS + autenticación + API Keys), Metricbeat, PostgreSQL y entorno Python/GPU.
 
+### Por qué Elastic Stack `8.19.26` en lugar de `9.5.5`
+- **Compatibilidad del stack y SDK:** la aplicación usa `elasticsearch>=8.19,<9` en `requirements.txt`, alineado con `vLLM`, `sentence-transformers` y los scripts de `app/tools_es.py` y `scripts/setup_history.py`, evitando *breaking changes* de la rama 9.x en autenticación, respuestas de API y sintaxis de clientes.
+- **Madurez en producción (LTS de la serie 8):** `8.19.26` ofrece soporte consolidado para `dense_vector` de 1024 dimensiones (`int8_hnsw` + `cosine`), ILM, API Keys con mínimo privilegio y Logstash/Metricbeat `8.19` en Ubuntu 24.04.5 LTS.
+
 ## Inventario y Servicios
 
 | Hostname | IP | SSH | Servicios |
@@ -74,14 +78,26 @@ Las consultas `bool` (con `fuzziness` y `highlight`), agregaciones jerárquicas 
 
 ---
 
-## Despliegue resumido en las 5 VMs
+## Despliegue paso a paso en las 5 VMs
 
-1. **Clúster Elasticsearch (`g3-es-node-1`, `g3-es-node-2`, `g3-es-node-3`):**
-   - Copiar `infra/es-node-<n>/elasticsearch.yml` y `jvm.options.d/heap.options` (`1536m`) en `/etc/elasticsearch/` junto con la CA/certificados TLS.
-   - Habilitar y arrancar `systemctl enable --now elasticsearch`. Al tener 3 nodos elegibles como maestro, el clúster mantiene quórum con 2 nodos activos.
-2. **Logstash, Kibana y Metricbeat (`g3-logstash-kibana`):**
-   - Copiar `infra/kibana/kibana.yml` en `/etc/kibana/`, `infra/logstash/conf.d/*.conf` en `/etc/logstash/conf.d/` y `infra/metricbeat/*` en `/etc/metricbeat/`.
-   - Aplicar las plantillas en Elasticsearch (`chat-history-template.json`) y arrancar `kibana`, `logstash` y `metricbeat` (también en los nodos ES).
-3. **Nodo GPU y aplicación (`g3-gpu`):**
+1. **Instalación de paquetes Elastic (`8.19.26`) y generación de certificados TLS:**
+   - Añadir el repositorio oficial APT de Elastic `8.x` e instalar `elasticsearch=8.19.26` en los 3 nodos ES, y `kibana=8.19.26`, `logstash=8.19.26` y `metricbeat=8.19.26` según la VM.
+   - En `g3-es-node-1`, generar la CA y el certificado PKCS#12 para los nodos:
+     ```bash
+     /usr/share/elasticsearch/bin/elasticsearch-certutil ca --out /tmp/elastic-stack-ca.p12
+     /usr/share/elasticsearch/bin/elasticsearch-certutil cert --ca /tmp/elastic-stack-ca.p12 --out /etc/elasticsearch/certs/elastic-certificates.p12
+     /usr/share/elasticsearch/bin/elasticsearch-certutil ca --pem --out /tmp/ca.zip   # extraer ca/ca.crt
+     ```
+   - Distribuir `elastic-certificates.p12` a `/etc/elasticsearch/certs/` de los 3 nodos ES, y `ca.crt` a `/etc/kibana/certs/`, `/etc/logstash/certs/`, `/etc/metricbeat/certs/` y `/etc/regulai/ca.crt` (`g3-gpu`).
+2. **Clúster Elasticsearch (`g3-es-node-1`, `g3-es-node-2`, `g3-es-node-3`):**
+   - Copiar `infra/es-node-<n>/elasticsearch.yml` (con `node.roles: [ master, data, ingest ]`) y `jvm.options.d/heap.options` (`1536m`) en `/etc/elasticsearch/`.
+   - Arrancar `sudo systemctl enable --now elasticsearch` y fijar contraseñas con `elasticsearch-reset-password`. Al tener 3 nodos elegibles como maestro, el clúster mantiene quórum con 2 nodos activos.
+3. **Plantillas, políticas ILM y API Keys:**
+   - Aplicar las políticas ILM (`infra/elasticsearch/ilm/*.json`) y plantillas (`infra/elasticsearch/templates/*.json` y `chat-history-template.json`) siguiendo [`infra/elasticsearch/README.md`](./elasticsearch/README.md).
+   - Ejecutar `/opt/regulai/venv/bin/python -m scripts.setup_history` en `g3-gpu` para inicializar `chat-history-000001` (`chat-history-write`) y generar `ES_API_KEY_HISTORY`.
+4. **Logstash, Kibana y Metricbeat (`g3-logstash-kibana` y las 5 VMs):**
+   - Copiar `infra/kibana/kibana.yml` en `/etc/kibana/`, `infra/logstash/conf.d/*.conf` en `/etc/logstash/conf.d/` y `infra/metricbeat/metricbeat.yml` + `infra/metricbeat/modules.d/*.yml` en `/etc/metricbeat/` de las 5 VMs.
+   - Arrancar `kibana`, `logstash` y `metricbeat` (`sudo systemctl enable --now ...`), importar `infra/kibana/regulai_kibana_dashboards.ndjson` y las reglas de `infra/kibana/regulai_alertas.json`.
+5. **Nodo GPU y aplicación (`g3-gpu`):**
    - Configurar PostgreSQL (`5432`, bases `regulai` y `prefect`), `.env.cluster` y `/etc/regulai/ca.crt`.
    - Levantar vLLM (`:8000`) y FastAPI (`:8088`) con `scripts/abrir.sh` o `docker compose up -d --build`.
