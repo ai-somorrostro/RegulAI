@@ -1,6 +1,6 @@
 # Consultas complejas a Elasticsearch — RegulAI
 
-Colección de consultas representativas sobre los índices `regulai-articulos`, `chat-history-*` y `scraping-log-*` del clúster de 3 nodos (`192.168.136.233`, `192.168.136.246`, `192.168.136.186`).
+Colección de consultas representativas sobre los índices `regulai-articulos-v2`, `chat-history-*` y `scraping-log-*` del clúster de 3 nodos (`192.168.136.233`, `192.168.136.246`, `192.168.136.186`).
 
 ---
 
@@ -9,7 +9,7 @@ Colección de consultas representativas sobre los índices `regulai-articulos`, 
 **Pregunta:** *¿Qué artículos vigentes de Bilbao sobre antenas mencionan fachadas o impacto visual, tolerando erratas tipográficas y resaltando los fragmentos coincidentes?*
 
 ```json
-GET regulai-articulos/_search
+GET regulai-articulos-v2/_search
 {
   "query": {
     "bool": {
@@ -64,7 +64,7 @@ GET regulai-articulos/_search
 **Pregunta:** *¿Cuántos artículos indexados hay por municipio y, dentro de cada municipio, cómo se reparten por ámbito y vigencia?*
 
 ```json
-GET regulai-articulos/_search
+GET regulai-articulos-v2/_search
 {
   "size": 0,
   "aggs": {

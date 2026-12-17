@@ -1,0 +1,56 @@
+{
+  "index_patterns": ["regulai-articulos*"],
+  "priority": 200,
+  "version": 2,
+  "_meta": {
+    "description": "Plantilla oficial para regulai-articulos (analizador spanish + keywords + dense_vector 1024)"
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "chunk_id": { "type": "keyword" },
+        "norma_id": { "type": "keyword" },
+        "titulo_norma": {
+          "type": "text",
+          "analyzer": "spanish",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 256 } }
+        },
+        "tipo_documento": { "type": "keyword" },
+        "rango": { "type": "keyword" },
+        "municipio": { "type": "keyword" },
+        "ambito": { "type": "keyword" },
+        "articulo": {
+          "type": "text",
+          "analyzer": "spanish",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 256 } }
+        },
+        "seccion": { "type": "text", "analyzer": "spanish" },
+        "texto": { "type": "text", "analyzer": "spanish" },
+        "idioma": { "type": "keyword" },
+        "fecha_publicacion": { "type": "date" },
+        "vigencia": { "type": "keyword" },
+        "boletin": { "type": "keyword" },
+        "fuente_url": { "type": "keyword" },
+        "pagina_pdf": { "type": "integer" },
+        "archivo_origen": { "type": "keyword" },
+        "fecha_ingesta": { "type": "date" },
+        "@timestamp": { "type": "date" },
+        "embedding": {
+          "type": "dense_vector",
+          "dims": 1024,
+          "index": true,
+          "similarity": "cosine",
+          "index_options": {
+            "type": "int8_hnsw",
+            "m": 16,
+            "ef_construction": 100
+          }
+        }
+      }
+    }
+  }
+}
