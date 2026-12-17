@@ -13,8 +13,15 @@ def main():
     with Elasticsearch([h.strip() for h in s.es_hosts.split(',')], ca_certs=s.es_ca,
                        basic_auth=(env.get('ES_ELASTIC_USER', 'elastic'), env['ES_ELASTIC_PASSWORD']),
                        request_timeout=s.request_timeout) as admin:
+        ilm_policy = json.loads((ROOT / 'infra/elasticsearch/ilm/regulai-chat-history-ilm.json').read_text())
+        admin.ilm.put_lifecycle(name='regulai-chat-history-ilm', body=ilm_policy)
         template = json.loads((ROOT / 'infra/elasticsearch/chat-history-template.json').read_text())
         admin.indices.put_index_template(name='regulai-chat-history-v1', body=template)
+        if not admin.indices.exists_alias(name='chat-history-write'):
+            admin.indices.create(
+                index='chat-history-000001',
+                aliases={'chat-history-write': {'is_write_index': True}},
+            )
         current = env.get('ES_API_KEY_HISTORY')
         if current and current != '<REEMPLAZAR>':
             print('Plantilla instalada. Clave de historial existente conservada.')

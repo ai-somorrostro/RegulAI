@@ -10,7 +10,9 @@
   "template": {
     "settings": {
       "number_of_shards": 1,
-      "number_of_replicas": 1
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "regulai-chat-history-ilm",
+      "index.lifecycle.rollover_alias": "chat-history-write"
     },
     "mappings": {
       "dynamic": "strict",
