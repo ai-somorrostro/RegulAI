@@ -1,0 +1,229 @@
+[
+  {
+    "id": "aa91df16-3dcb-406a-b1ba-aac08cae6179",
+    "enabled": true,
+    "name": "Alerta: CPU alta en VMs (>85%)",
+    "tags": [
+      "regulai",
+      "infra",
+      "metricbeat"
+    ],
+    "rule_type_id": ".es-query",
+    "consumer": "alerts",
+    "schedule": {
+      "interval": "5m"
+    },
+    "actions": [
+      {
+        "group": "query matched",
+        "id": "106a8791-512d-4a19-916d-1a7bb2bd952d",
+        "params": {
+          "level": "warn",
+          "message": "RegulAI Infra: CPU >= 85% detectada en {{context.hits}} muestras de metricbeat-*."
+        },
+        "connector_type_id": ".server-log",
+        "uuid": "5ec9fb65-d90a-448f-a059-f92970b56ba3"
+      }
+    ],
+    "params": {
+      "index": [
+        "metricbeat-*"
+      ],
+      "timeField": "@timestamp",
+      "esQuery": "{\"query\": {\"range\": {\"system.cpu.total.norm.pct\": {\"gte\": 0.85}}}}",
+      "size": 5,
+      "threshold": [
+        1
+      ],
+      "thresholdComparator": ">=",
+      "timeWindowSize": 5,
+      "timeWindowUnit": "m",
+      "excludeHitsFromPreviousRun": true,
+      "aggType": "count",
+      "groupBy": "all",
+      "searchType": "esQuery"
+    },
+    "scheduled_task_id": "aa91df16-3dcb-406a-b1ba-aac08cae6179",
+    "created_by": "elastic",
+    "updated_by": "elastic",
+    "created_at": "2026-12-11T07:17:36.432Z",
+    "updated_at": "2026-12-11T07:17:36.432Z",
+    "api_key_owner": "elastic",
+    "api_key_created_by_user": false,
+    "throttle": null,
+    "mute_all": false,
+    "notify_when": "onActionGroupChange",
+    "muted_alert_ids": [],
+    "execution_status": {
+      "status": "ok",
+      "last_execution_date": "2026-12-17T07:30:16.394Z",
+      "last_duration": 22
+    },
+    "last_run": {
+      "outcome": "succeeded",
+      "outcome_order": 0,
+      "warning": null,
+      "outcome_msg": null,
+      "alerts_count": {
+        "new": 0,
+        "ignored": 0,
+        "recovered": 0,
+        "active": 0
+      }
+    },
+    "next_run": "2026-12-17T07:35:15.204Z",
+    "revision": 0,
+    "running": false
+  },
+  {
+    "id": "82e41d9f-0af2-4636-a46a-a7bd470dce26",
+    "enabled": true,
+    "name": "Alerta: Errores en Chatbot RegulAI",
+    "tags": [
+      "regulai",
+      "chatbot"
+    ],
+    "rule_type_id": ".es-query",
+    "consumer": "alerts",
+    "schedule": {
+      "interval": "5m"
+    },
+    "actions": [
+      {
+        "group": "query matched",
+        "id": "106a8791-512d-4a19-916d-1a7bb2bd952d",
+        "params": {
+          "level": "warn",
+          "message": "RegulAI Chatbot: {{context.hits}} consultas con estado=error en los últimos 15 min."
+        },
+        "connector_type_id": ".server-log",
+        "uuid": "1393d270-0b4b-43e8-9900-80f9ea9c08d6"
+      }
+    ],
+    "params": {
+      "index": [
+        "chat-history-*"
+      ],
+      "timeField": "@timestamp",
+      "esQuery": "{\"query\": {\"bool\": {\"must\": [{\"term\": {\"estado\": \"error\"}}]}}}",
+      "size": 5,
+      "threshold": [
+        1
+      ],
+      "thresholdComparator": ">=",
+      "timeWindowSize": 15,
+      "timeWindowUnit": "m",
+      "excludeHitsFromPreviousRun": true,
+      "aggType": "count",
+      "groupBy": "all",
+      "searchType": "esQuery"
+    },
+    "scheduled_task_id": "82e41d9f-0af2-4636-a46a-a7bd470dce26",
+    "created_by": "elastic",
+    "updated_by": "elastic",
+    "created_at": "2026-12-11T07:17:33.412Z",
+    "updated_at": "2026-12-11T07:17:33.412Z",
+    "api_key_owner": "elastic",
+    "api_key_created_by_user": false,
+    "throttle": null,
+    "mute_all": false,
+    "notify_when": "onActionGroupChange",
+    "muted_alert_ids": [],
+    "execution_status": {
+      "status": "ok",
+      "last_execution_date": "2026-12-17T07:30:16.394Z",
+      "last_duration": 26
+    },
+    "last_run": {
+      "outcome": "succeeded",
+      "outcome_order": 0,
+      "warning": null,
+      "outcome_msg": null,
+      "alerts_count": {
+        "new": 0,
+        "ignored": 0,
+        "recovered": 0,
+        "active": 0
+      }
+    },
+    "next_run": "2026-12-17T07:35:15.204Z",
+    "revision": 0,
+    "running": false
+  },
+  {
+    "id": "f458da10-81f3-4765-ae2f-fdd0ed6a1d56",
+    "enabled": true,
+    "name": "Alerta: Memoria alta en VMs (>85%)",
+    "tags": [
+      "regulai",
+      "infra",
+      "metricbeat"
+    ],
+    "rule_type_id": ".es-query",
+    "consumer": "alerts",
+    "schedule": {
+      "interval": "5m"
+    },
+    "actions": [
+      {
+        "group": "query matched",
+        "id": "106a8791-512d-4a19-916d-1a7bb2bd952d",
+        "params": {
+          "level": "warn",
+          "message": "RegulAI Infra: Memoria >= 85% detectada en {{context.hits}} muestras de metricbeat-*."
+        },
+        "connector_type_id": ".server-log",
+        "uuid": "3d65725f-ad42-429f-88de-65020ace8dc5"
+      }
+    ],
+    "params": {
+      "index": [
+        "metricbeat-*"
+      ],
+      "timeField": "@timestamp",
+      "esQuery": "{\"query\": {\"range\": {\"system.memory.actual.used.pct\": {\"gte\": 0.85}}}}",
+      "size": 5,
+      "threshold": [
+        1
+      ],
+      "thresholdComparator": ">=",
+      "timeWindowSize": 5,
+      "timeWindowUnit": "m",
+      "excludeHitsFromPreviousRun": true,
+      "aggType": "count",
+      "groupBy": "all",
+      "searchType": "esQuery"
+    },
+    "scheduled_task_id": "f458da10-81f3-4765-ae2f-fdd0ed6a1d56",
+    "created_by": "elastic",
+    "updated_by": "elastic",
+    "created_at": "2026-12-17T07:30:47.326Z",
+    "updated_at": "2026-12-17T07:30:47.326Z",
+    "api_key_owner": "elastic",
+    "api_key_created_by_user": false,
+    "throttle": null,
+    "mute_all": false,
+    "notify_when": "onActionGroupChange",
+    "muted_alert_ids": [],
+    "execution_status": {
+      "status": "ok",
+      "last_execution_date": "2026-12-17T07:30:50.596Z",
+      "last_duration": 19
+    },
+    "last_run": {
+      "outcome": "succeeded",
+      "outcome_order": 0,
+      "warning": null,
+      "outcome_msg": null,
+      "alerts_count": {
+        "new": 0,
+        "ignored": 0,
+        "recovered": 0,
+        "active": 0
+      }
+    },
+    "next_run": "2026-12-17T07:35:50.319Z",
+    "revision": 0,
+    "running": false
+  }
+]
