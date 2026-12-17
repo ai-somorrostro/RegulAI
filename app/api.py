@@ -62,8 +62,9 @@ class Historial(StrictModel):
     traza: Traza | None
 
 
-def history_index(when):
-    return 'chat-history-' + when.astimezone(timezone.utc).strftime('%Y.%m.%d')
+def history_index(when=None):
+    # Alias gestionado por ILM (rollover automático desde chat-history-000001).
+    return 'chat-history-write'
 
 
 def save_history(document, when):

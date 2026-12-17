@@ -1,0 +1,32 @@
+{
+  "index_patterns": ["scraping-log-*"],
+  "priority": 200,
+  "version": 2,
+  "_meta": {
+    "description": "Plantilla para índices diarios scraping-log-YYYY.MM.dd (sin rollover, retención 90d por ILM)"
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "regulai-scraping-ilm"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "ts": { "type": "date" },
+        "level": { "type": "keyword" },
+        "run_id": { "type": "keyword" },
+        "source": { "type": "keyword" },
+        "municipio": { "type": "keyword" },
+        "event": { "type": "keyword" },
+        "url": { "type": "keyword" },
+        "status": { "type": "integer" },
+        "bytes": { "type": "integer" },
+        "duration_ms": { "type": "integer" },
+        "items": { "type": "integer" },
+        "msg": { "type": "text" }
+      }
+    }
+  }
+}
