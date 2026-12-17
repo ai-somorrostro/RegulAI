@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     es_api_key_history: SecretStr | None = None
     llm_timeout: int = Field(default=120, ge=1, le=300)
     es_ca: str = '/etc/regulai/ca.crt'
-    es_index: str = 'regulai-articulos'
+    es_index: str = 'regulai-articulos-v2'
     pg_host: str
     pg_port: int = 5432
     pg_user: str = 'regulai'
