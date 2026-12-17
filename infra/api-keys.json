@@ -2,15 +2,31 @@
   {
     "id": "QFD2Y6IBZl74FpP93dz-",
     "name": "Alerting: .es-query/Alerta: Errores en Chatbot RegulAI",
+    "type": "rest",
     "creation": 1796973452799,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {
+      "managed": true,
+      "kibana": {
+        "type": "alerting_rule"
+      }
+    },
     "role_descriptors": {}
   },
   {
     "id": "xNgINqIBnyJxHG73oWKz",
     "name": "regulai-chat-history",
+    "type": "rest",
     "creation": 1796202865076,
+    "expiration": 1803978865076,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {},
     "role_descriptors": {
       "history_writer": {
         "cluster": [],
@@ -38,8 +54,13 @@
   {
     "id": "usqUK6IBnyJxHG73l9XZ",
     "name": "regulai-metricbeat",
+    "type": "rest",
     "creation": 1796027488220,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {},
     "role_descriptors": {
       "metricbeat_writer": {
         "cluster": [
@@ -77,8 +98,13 @@
   {
     "id": "yEl9X6IBZl74FpP9INBM",
     "name": "logstash-scraping",
+    "type": "rest",
     "creation": 1796898365517,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {},
     "role_descriptors": {
       "logstash_scraping_writer": {
         "cluster": [
@@ -113,8 +139,13 @@
   {
     "id": "tsqUK6IBnyJxHG73kdXA",
     "name": "regulai-logstash",
+    "type": "rest",
     "creation": 1796027486663,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {},
     "role_descriptors": {
       "logstash_writer": {
         "cluster": [
@@ -147,41 +178,15 @@
     }
   },
   {
-    "id": "REljX6IBZl74FpP9X6lN",
-    "name": "logstash-scraping",
-    "creation": 1796896677719,
-    "invalidated": false,
-    "role_descriptors": {
-      "logstash_scraping_writer": {
-        "cluster": [],
-        "indices": [
-          {
-            "names": [
-              "scraping-log-*"
-            ],
-            "privileges": [
-              "create_doc",
-              "auto_configure",
-              "create_index",
-              "write"
-            ],
-            "allow_restricted_indices": false
-          }
-        ],
-        "applications": [],
-        "run_as": [],
-        "metadata": {},
-        "transient_metadata": {
-          "enabled": true
-        }
-      }
-    }
-  },
-  {
     "id": "uMqUK6IBnyJxHG73lNVg",
     "name": "regulai-app",
+    "type": "rest",
     "creation": 1796027487333,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {},
     "role_descriptors": {
       "app_reader": {
         "cluster": [],
@@ -209,8 +214,35 @@
   {
     "id": "dm32Y6IBeevQNj086NpG",
     "name": "Alerting: .es-query/Alerta: CPU alta en VMs (>85%)",
+    "type": "rest",
     "creation": 1796973455489,
     "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {
+      "managed": true,
+      "kibana": {
+        "type": "alerting_rule"
+      }
+    },
+    "role_descriptors": {}
+  },
+  {
+    "id": "bcDpgqIBIaSVHBkeBfrs",
+    "name": "Alerting: .es-query/Alerta: Memoria alta en VMs (>85%)",
+    "type": "rest",
+    "creation": 1797492639284,
+    "invalidated": false,
+    "username": "elastic",
+    "realm": "reserved",
+    "realm_type": "reserved",
+    "metadata": {
+      "managed": true,
+      "kibana": {
+        "type": "alerting_rule"
+      }
+    },
     "role_descriptors": {}
   }
 ]

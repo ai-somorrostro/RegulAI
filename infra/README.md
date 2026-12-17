@@ -14,12 +14,17 @@ Despliegue en 5 VMs Ubuntu 24.04.5 LTS con Elastic Stack `8.19.26` (TLS + autent
 
 ## Credenciales y API Keys
 
-Las contraseñas y API Keys generadas no se suben a Git; están guardadas en local en `.env.cluster` (ignorado por `.gitignore`):
-- `ES_ELASTIC_PASSWORD` (usuario `elastic` para Kibana / administración)
-- `ES_API_KEY_LOGSTASH` (escritura en `regulai-*` y `logs-*`)
-- `ES_API_KEY_APP` (solo lectura en `regulai-*` para FastAPI / RAG)
-- `ES_API_KEY_METRICBEAT`
-- `PG_USER` / `PG_PASSWORD` (`regulai` / `prefect` en `g3-gpu`)
+Las contraseñas y API Keys generadas no se suben a Git; están guardadas en local en `.env.cluster` (ignorado por `.gitignore`). El inventario sin secretos de las API Keys activas se mantiene en [`infra/api-keys.json`](./api-keys.json):
+
+| API Key | Servicio que la usa | Índices y permisos |
+|---|---|---|
+| `regulai-app` (`ES_API_KEY_APP`) | FastAPI / Agente RAG (`app/tools_es.py`) | Solo lectura (`read`, `view_index_metadata`) sobre `regulai-*` |
+| `regulai-chat-history` (`ES_API_KEY_HISTORY`) | FastAPI historial (`app/api.py`) | Solo inserción (`create_doc`, `auto_configure`) sobre `chat-history-*` |
+| `regulai-logstash` (`ES_API_KEY_LOGSTASH`) | Logstash (`regulai.conf`, `scraping.conf`) y `notebooks/ingesta_cluster.ipynb` | Escritura y gestión (`create_index`, `write`, `read`, `manage`) sobre `regulai-*` y `logs-*` + plantillas/ILM |
+| `logstash-scraping` | Pipeline de logs del scraper (`scraping-log-*`) | Escritura (`create_doc`, `create_index`, `write`, `read`) sobre `scraping-log-*`, `regulai-*`, `logs-*` |
+| `regulai-metricbeat` (`ES_API_KEY_METRICBEAT`) | Metricbeat en las 5 VMs | Escritura y monitorización (`monitor`, `write`, `read`, `manage`) sobre `metricbeat-*` y `.monitoring-*` |
+
+Además de `ES_ELASTIC_PASSWORD` (solo para administración inicial y Kibana) y `PG_USER` / `PG_PASSWORD` (`regulai` / `prefect` en `g3-gpu`).
 
 ## Ingesta hacia Logstash (`g3-logstash-kibana:192.168.136.195`)
 
