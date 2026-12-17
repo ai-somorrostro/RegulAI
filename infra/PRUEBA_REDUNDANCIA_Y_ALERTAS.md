@@ -1,4 +1,4 @@
-# Evidencias BDA: Redundancia, API Key en Metricbeat y Alertas en Kibana
+# Evidencias: Redundancia, API Key en Metricbeat y Alertas en Kibana
 
 ## 1. Metricbeat autenticado por API Key
 
