@@ -144,7 +144,7 @@ GET scraping-log-*/_search
       "terms": { "field": "source", "size": 20 },
       "aggs": {
         "por_evento": {
-          "terms": { "field": "event", "size": 10 }
+          "terms": { "field": "scraper_event", "size": 10 }
         },
         "duracion_media_ms": {
           "avg": { "field": "duration_ms" }

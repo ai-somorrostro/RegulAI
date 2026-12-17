@@ -19,7 +19,7 @@
         "run_id": { "type": "keyword" },
         "source": { "type": "keyword" },
         "municipio": { "type": "keyword" },
-        "event": { "type": "keyword" },
+        "scraper_event": { "type": "keyword" },
         "url": { "type": "keyword" },
         "status": { "type": "integer" },
         "bytes": { "type": "integer" },
