@@ -80,17 +80,76 @@ def procesar_evento(evento: dict) -> dict | None:
 
 
 def guardar_evento(conn, fila: dict) -> None:
-    """Inserta el evento procesado en PostgreSQL de forma idempotente."""
-    with conn.cursor() as cur:
-        cur.execute(
-            SQL_INSERT,
-            (
-                fila["event_id"], fila["run_id"], fila["source_id"],
-                fila["municipio"], fila["titulo"], fila["url"],
-                fila["fecha_evento"], fila["payload"],
-            ),
-        )
-    conn.commit()
+    """Inserta el evento procesado en PostgreSQL de forma idempotente; hace rollback si falla."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                SQL_INSERT,
+                (
+                    fila["event_id"], fila["run_id"], fila["source_id"],
+                    fila["municipio"], fila["titulo"], fila["url"],
+                    fila["fecha_evento"], fila["payload"],
+                ),
+            )
+        conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        raise
+
+
+def _reconectar_postgres(conn):
+    """Cierra la conexión actual (si sigue abierta) y abre una nueva."""
+    try:
+        conn.close()
+    except Exception:
+        pass
+    return conectar_postgres()
+
+
+def procesar_mensaje(consumer, conn, msg, max_reintentos: int = 5, backoff_base: float = 2.0):
+    """Procesa un mensaje Kafka y solo confirma el offset tras confirmar el INSERT en PostgreSQL.
+
+    Si PostgreSQL falla, hace rollback y reintenta con backoff exponencial antes de avanzar,
+    evitando que un commit posterior salte mensajes perdidos.
+    """
+    try:
+        evento = json.loads(msg.value)
+    except json.JSONDecodeError:
+        logger.warning("Mensaje malformado en offset %s; se omite.", msg.offset)
+        consumer.commit()
+        return conn, False
+
+    fila = procesar_evento(evento)
+    if not fila:
+        logger.warning("Evento incompleto en offset %s; se omite.", msg.offset)
+        consumer.commit()
+        return conn, False
+
+    for intento in range(1, max_reintentos + 1):
+        try:
+            guardar_evento(conn, fila)
+            consumer.commit()
+            logger.info("Guardado event_id=%s (%s/%s)", fila["event_id"], fila["municipio"], fila["source_id"])
+            return conn, True
+        except Exception as exc:
+            espera = min(backoff_base ** intento, 30.0)
+            logger.error(
+                "Error guardando event_id=%s en PostgreSQL (intento %d/%d, sin commit de offset): %s",
+                fila["event_id"], intento, max_reintentos, exc,
+            )
+            if intento == max_reintentos:
+                raise RuntimeError(
+                    f"No se pudo persistir event_id={fila['event_id']} tras {max_reintentos} intentos; offset {msg.offset} sin confirmar."
+                ) from exc
+            time.sleep(espera)
+            try:
+                conn = _reconectar_postgres(conn)
+            except Exception as rec_exc:
+                logger.warning("Reconexión a PostgreSQL fallida en intento %d: %s", intento, rec_exc)
+    return conn, False
 
 
 def consumir() -> None:
@@ -114,31 +173,7 @@ def consumir() -> None:
 
     try:
         for msg in consumer:
-            try:
-                evento = json.loads(msg.value)
-            except json.JSONDecodeError:
-                logger.warning("Mensaje malformado en offset %s; se omite.", msg.offset)
-                consumer.commit()
-                continue
-
-            fila = procesar_evento(evento)
-            if not fila:
-                logger.warning("Evento incompleto en offset %s; se omite.", msg.offset)
-                consumer.commit()
-                continue
-
-            try:
-                guardar_evento(conn, fila)
-                consumer.commit()
-                logger.info("Guardado event_id=%s (%s/%s)", fila["event_id"], fila["municipio"], fila["source_id"])
-            except Exception as exc:
-                logger.error("Error guardando en PostgreSQL (sin commit de offset): %s", exc)
-                time.sleep(2)
-                try:
-                    conn.close()
-                except Exception:
-                    pass
-                conn = conectar_postgres()
+            conn, _ = procesar_mensaje(consumer, conn, msg)
     finally:
         consumer.close()
         conn.close()
