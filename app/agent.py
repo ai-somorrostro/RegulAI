@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app import tools_es
+from app import tools_es, tools_plano
 from app.config import get_llm, get_settings
 
 
@@ -28,10 +28,31 @@ class CatalogoArgs(StrictModel):
     municipio: str = Field(min_length=1, max_length=80)
 
 
+class AnalizarPlanoArgs(StrictModel):
+    image_id: str = Field(min_length=8, max_length=64)
+    pregunta: str = Field(min_length=1, max_length=1000)
+
+
+class AnotacionItem(StrictModel):
+    tipo: Literal['rectangulo', 'circulo', 'flecha', 'resaltado', 'texto']
+    bbox: list[int] | None = Field(default=None, min_length=4, max_length=4)
+    punto: list[int] | None = Field(default=None, min_length=2, max_length=2)
+    desde: list[int] | None = Field(default=None, min_length=2, max_length=2)
+    hasta: list[int] | None = Field(default=None, min_length=2, max_length=2)
+    radio: int | None = Field(default=None, ge=5, le=2000)
+    color: str = Field(default='#ef4444', min_length=3, max_length=24)
+    etiqueta: str | None = Field(default=None, max_length=80)
+
+
+class AnotarPlanoArgs(StrictModel):
+    image_id: str = Field(min_length=8, max_length=64)
+    anotaciones: list[AnotacionItem] = Field(min_length=1, max_length=30)
+
+
 class Fuente(StrictModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=False)
     id: str
-    origen: Literal['elasticsearch', 'postgresql', 'agregacion']
+    origen: Literal['elasticsearch', 'postgresql', 'agregacion', 'plano']
     titulo_norma: str
     articulo: str = ''
     boletin: str = ''
@@ -69,6 +90,7 @@ class Resultado(StrictModel):
     respuesta: str
     fuentes: list[Fuente]
     traza: Traza
+    imagen_editada: str | None = None
 
 
 class Borrador(StrictModel):
@@ -89,6 +111,8 @@ ARGUMENTS = {
     'buscar_normativa': (BuscarArgs, 'Busca artículos normativos con escalado jerárquico.'),
     'estadisticas_normativa': (EstadisticasArgs, 'Cuenta normas por municipio, ámbito y vigencia.'),
     'consultar_catalogo_sql': (CatalogoArgs, 'Consulta metadatos y vigencia del catálogo PostgreSQL.'),
+    'analizar_plano': (AnalizarPlanoArgs, 'Analiza un plano o esquema adjunto mediante visión y devuelve descripción y coordenadas en píxeles.'),
+    'anotar_plano': (AnotarPlanoArgs, 'Dibuja marcas, rectángulos, círculos, flechas, resaltados o etiquetas sobre la imagen original sin deformarla.'),
 }
 TOOLS = [{'type': 'function', 'function': {'name': name, 'description': description,
           'parameters': model.model_json_schema()}} for name, (model, description) in ARGUMENTS.items()]
@@ -107,6 +131,9 @@ contesta la pregunta, dilo claramente.
 Usa el historial conversacional previo solo para entender referencias y el contexto de la consulta
 actual. Las citas o afirmaciones de respuestas anteriores no son evidencia: vuelve a consultar las
 herramientas y cita únicamente fuentes recuperadas durante esta consulta.
+Si el usuario adjunta un plano (`image_id_adjunto`), llama primero a `analizar_plano` para inspeccionarlo.
+Si además pregunta por cumplimiento legal o normativa, combina `analizar_plano` con `buscar_normativa`.
+Si pide marcar, señalar, resaltar o devolver el plano editado, llama a `anotar_plano` usando el mismo `image_id_adjunto` y las coordenadas en píxeles (`bbox_px` / `punto_px`) obtenidas de `analizar_plano`.
 Tu respuesta final debe ser SOLO JSON: {"respuesta":"Texto con citas [F1]", "citas":["F1"]}.
 No incluyas razonamiento interno. Puedes usar hasta dos herramientas por paso. El último paso es final.'''
 
@@ -186,15 +213,21 @@ def _collect(result, sources, budget):
             # Nunca cortar JSON de estadísticas: el modelo debe ver cifras completas.
             add(dict(origen='agregacion', titulo_norma='Estadísticas del catálogo Elasticsearch',
                      fragmento=json.dumps(value, ensure_ascii=False)))
+        elif 'analisis' in value:
+            add(dict(origen='plano', titulo_norma=f"Análisis visual del plano ({value.get('image_id', '')})",
+                     fragmento=json.dumps(value, ensure_ascii=False)[:1800]))
+        elif 'output_id' in value:
+            add(dict(origen='plano', titulo_norma=f"Plano anotado ({value.get('output_id', '')})",
+                     fragmento=json.dumps(value, ensure_ascii=False)))
 
     visit(result)
     return list(dict.fromkeys(ids))
 
 
-def run_agent(pregunta, municipio=None, ambito=None, historial=None):
+def run_agent(pregunta, municipio=None, ambito=None, historial=None, image_id=None):
     started = perf_counter()
     llm, settings = get_llm(), get_settings()
-    if historial:
+    if historial and not image_id:
         memoria = _responder_desde_historial(pregunta, historial, llm, settings)
         if memoria:
             return Resultado(
@@ -206,19 +239,25 @@ def run_agent(pregunta, municipio=None, ambito=None, historial=None):
 
     sources, events = {}, []
     budget = [8500]
-    messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps({
+    user_payload = {
         'historial_conversacional_previo': historial or [],
-        'pregunta': pregunta, 'municipio': municipio, 'ambito': ambito}, ensure_ascii=False)}]
+        'pregunta': pregunta, 'municipio': municipio, 'ambito': ambito,
+    }
+    if image_id:
+        user_payload['image_id_adjunto'] = image_id
+    messages = [{'role': 'system', 'content': SYSTEM},
+                {'role': 'user', 'content': json.dumps(user_payload, ensure_ascii=False)}]
     steps, success = 0, 0
+    edited_image_id = None
 
     def finish(text, cited, reason):
         return Resultado(respuesta=text, fuentes=[sources[i] for i in cited], traza=Traza(
             pasos=steps, tiempo_ms=round((perf_counter() - started) * 1000),
-            herramientas=events, motivo_fin=reason))
+            herramientas=events, motivo_fin=reason), imagen_editada=edited_image_id)
 
-    for step in range(1, 5):
+    for step in range(1, 6):
         steps = step
-        final = step == 4 or budget[0] < 1000
+        final = step == 5 or budget[0] < 1000
         choice = 'none' if final else ('required' if step == 1 else 'auto')
         if final:
             messages.append({'role': 'user', 'content': 'Finaliza ahora con el JSON de respuesta y citas; no llames más herramientas.'})
@@ -251,7 +290,12 @@ def run_agent(pregunta, municipio=None, ambito=None, historial=None):
                         args['municipio'] = municipio
                     if ambito and name == 'buscar_normativa':
                         args['ambito'] = ambito
-                    output = getattr(tools_es, name)(**args)
+                    if name in ('analizar_plano', 'anotar_plano'):
+                        output = getattr(tools_plano, name)(**args)
+                        if name == 'anotar_plano' and output.get('output_id'):
+                            edited_image_id = output['output_id']
+                    else:
+                        output = getattr(tools_es, name)(**args)
                     ids = _collect(output, sources, budget)
                     attempts = output.get('intentos', [])
                     escalado = output.get('escalado', False)

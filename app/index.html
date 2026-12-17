@@ -113,6 +113,33 @@
       padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
     }
     #send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ai-notice {
+      font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4;
+      padding: 2px 6px 0;
+    }
+    .attach-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      font-size: 18px; padding: 6px 8px; border-radius: 8px; line-height: 1;
+    }
+    .attach-btn:hover { background: var(--soft-hover); color: var(--text); }
+    .attach-preview {
+      display: none; align-items: center; gap: 10px; background: var(--soft);
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--text);
+    }
+    .attach-preview.visible { display: flex; }
+    .attach-preview img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .attach-preview .attach-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .attach-preview .attach-clear {
+      background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px;
+    }
+    .plano-img-wrap { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .plano-img-wrap img {
+      max-width: 100%; max-height: 440px; border-radius: 10px; border: 1px solid var(--line);
+      object-fit: contain; background: #fff;
+    }
+    .plano-img-wrap a.plano-link { font-size: 12.5px; color: var(--accent); text-decoration: none; font-weight: 500; }
+    .plano-img-wrap a.plano-link:hover { text-decoration: underline; }
+    .user-plano-thumb { display: block; max-width: 200px; max-height: 140px; border-radius: 8px; margin-top: 6px; border: 1px solid var(--line); }
   </style>
 </head>
 <body>
@@ -157,9 +184,19 @@
             <option value="general">General</option>
           </select>
         </div>
+        <div class="attach-preview" id="attach-preview">
+          <img id="attach-thumb" alt="Vista previa del plano" />
+          <span class="attach-name" id="attach-name"></span>
+          <button type="button" class="attach-clear" id="attach-clear" title="Quitar plano">×</button>
+        </div>
         <div class="composer">
-          <textarea id="input" rows="1" placeholder="Escribe tu pregunta sobre normativa..."></textarea>
+          <input type="file" id="plano-file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button type="button" class="attach-btn" id="attach-btn" title="Adjuntar plano o esquema">📎</button>
+          <textarea id="input" rows="1" placeholder="Escribe tu pregunta sobre normativa o adjunta un plano..."></textarea>
           <button type="button" id="send">Enviar</button>
+        </div>
+        <div class="ai-notice" role="note" aria-label="Aviso sobre IA local y vigencia">
+          Las respuestas son generadas por un modelo de IA local (Qwen3.5). La vigencia mostrada procede del catálogo ingerido y no de una consulta en vivo al boletín oficial; contraste las citas [F#] con la fuente oficial antes de tomar decisiones.
         </div>
       </div>
     </footer>
@@ -176,6 +213,43 @@
 
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let currentId = null;
+    let pendingImage = null;
+
+    const planoFile = document.getElementById('plano-file');
+    const attachBtn = document.getElementById('attach-btn');
+    const attachPreview = document.getElementById('attach-preview');
+    const attachThumb = document.getElementById('attach-thumb');
+    const attachName = document.getElementById('attach-name');
+    const attachClear = document.getElementById('attach-clear');
+
+    function clearPendingImage() {
+      pendingImage = null;
+      planoFile.value = '';
+      attachPreview.classList.remove('visible');
+    }
+    attachClear.onclick = clearPendingImage;
+    attachBtn.onclick = () => planoFile.click();
+    planoFile.onchange = async () => {
+      const file = planoFile.files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append('file', file);
+      attachBtn.disabled = true;
+      try {
+        const res = await fetch('/planos/upload', { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al subir plano');
+        pendingImage = { image_id: data.image_id, url: data.url, name: file.name };
+        attachThumb.src = data.url;
+        attachName.textContent = `${file.name} (${data.width}×${data.height})`;
+        attachPreview.classList.add('visible');
+      } catch (err) {
+        alert(err.message || 'No se pudo subir el plano.');
+        clearPendingImage();
+      } finally {
+        attachBtn.disabled = false;
+      }
+    };
 
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
@@ -269,6 +343,34 @@
         });
       } else {
         div.textContent = text;
+        if (data && data.plano_url) {
+          const img = document.createElement('img');
+          img.className = 'user-plano-thumb';
+          img.src = data.plano_url;
+          img.alt = 'Plano adjunto';
+          div.appendChild(img);
+        }
+      }
+      if (data && who === 'bot' && data.imagen_editada_url) {
+        const wrap = document.createElement('div');
+        wrap.className = 'plano-img-wrap';
+        const linkImg = document.createElement('a');
+        linkImg.href = data.imagen_editada_url;
+        linkImg.target = '_blank';
+        linkImg.rel = 'noopener';
+        const img = document.createElement('img');
+        img.src = data.imagen_editada_url;
+        img.alt = 'Plano anotado';
+        linkImg.appendChild(img);
+        const dl = document.createElement('a');
+        dl.className = 'plano-link';
+        dl.href = data.imagen_editada_url;
+        dl.target = '_blank';
+        dl.rel = 'noopener';
+        dl.download = `plano_anotado_${data.imagen_editada || 'regulai'}.png`;
+        dl.textContent = 'Abrir / descargar plano anotado';
+        wrap.append(linkImg, dl);
+        div.appendChild(wrap);
       }
       if (data && who === 'bot') {
         const meta = document.createElement('div');
@@ -350,16 +452,19 @@
           role: m.who === 'bot' ? 'assistant' : 'user',
           content: (m.who === 'bot' ? m.data.respuesta : m.text).slice(0, 2000),
         }));
-      active.messages.push({ who: 'user', text });
+      const uploaded = pendingImage;
+      active.messages.push({ who: 'user', text, data: uploaded ? { plano_url: uploaded.url } : null });
       saveChats();
       renderSidebar();
 
       input.value = '';
+      clearPendingImage();
       sendBtn.disabled = true;
-      addMsg(text, 'user');
-      const wait = addMsg('Consultando normativa...', 'bot');
+      addMsg(text, 'user', uploaded ? { plano_url: uploaded.url } : null);
+      const wait = addMsg(uploaded ? 'Analizando plano y normativa...' : 'Consultando normativa...', 'bot');
       try {
         let body = { pregunta: text, sesion_id: currentId, historial: previousTurns };
+        if (uploaded) body.image_id = uploaded.image_id;
         const m = document.getElementById('municipio').value;
         const a = document.getElementById('ambito').value;
         if (m) body.municipio = m;

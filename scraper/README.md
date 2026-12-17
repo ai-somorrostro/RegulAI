@@ -37,7 +37,7 @@ SCRAPER_CONTACT_EMAIL=contacto@regulai.local
 | `scraper/kafka_consumer.py` | Consume eventos de Kafka (`KAFKA_TOPIC`), los limpia con Polars y los guarda de forma idempotente en PostgreSQL (`novedades_scraping`). |
 | `scraper/flow.py` | Pipeline Prefect (`@flow` y `@task` con reintentos) y CLI (`--fuente`, `--todas`, `--dry-run`). |
 | `scraper/requirements-scraper.txt` | Dependencias aisladas del módulo de adquisición. |
-| `infra/logstash/conf.d/scraping.conf` | Propuesta de pipeline Logstash (Grok + `kv`) para indexar `logs/scraping.log` en Elasticsearch (`logs-regulai-scraping`). |
+| `infra/logstash/conf.d/scraping.conf` | Pipeline Logstash (Grok + `kv`) para indexar `logs/scraping.log` en Elasticsearch (`scraping-log-*` diarios). |
 
 *(Los ficheros generados en ejecución `scraper/state.db`, `data/raw/*/<fecha>/`, `data/geo/` y `logs/` están excluidos en `.gitignore`.)*
 

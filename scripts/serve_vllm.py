@@ -10,7 +10,7 @@ def main():
     args = [sys.executable, '-m', 'vllm.entrypoints.openai.api_server',
             '--model', s.vllm_model, '--host', '127.0.0.1', '--port', '8000',
             '--dtype', 'float16', '--quantization', 'gptq_marlin',
-            '--max-model-len', '8192', '--gpu-memory-utilization', '0.88',
+            '--max-model-len', '8192', '--gpu-memory-utilization', '0.65',
             '--enforce-eager', '--enable-auto-tool-choice',
             '--tool-call-parser', 'qwen3_coder', '--reasoning-parser', 'qwen3']
     os.execv(sys.executable, args)

@@ -1,5 +1,6 @@
 cluster.name: regulai-g3
 node.name: g3-es-node-2
+node.roles: [ master, data, ingest ]
 path.data: /var/lib/elasticsearch
 path.logs: /var/log/elasticsearch
 network.host: 0.0.0.0

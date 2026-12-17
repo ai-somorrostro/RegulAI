@@ -62,7 +62,9 @@ Asistente RAG agéntico y 100 % local sobre normativa urbanística y de activida
   - [SBD_PostgreSQL_RegulAI.docx](./docs/SBD_PostgreSQL_RegulAI.docx) — Modelo relacional y consultas en PostgreSQL.
   - [Presentacion_RegulAI.pptx](./docs/Presentacion_RegulAI.pptx) — Presentación comercial y técnica del proyecto.
 - **Guías técnicas:**
-  - [infra/README.md](./infra/README.md) — Topología de las 5 VMs, API Keys, pipelines de Logstash, ILM y despliegue.
+  - [infra/README.md](./infra/README.md) — Topología de las 5 VMs, API Keys, pipelines de Logstash, instalación, certificados TLS y despliegue (`8.19.26`).
+  - [infra/elasticsearch/README.md](./infra/elasticsearch/README.md) — Políticas ILM y plantillas de Elasticsearch separadas ([evidencia-ilm.md](./infra/elasticsearch/evidencia-ilm.md)).
+  - [infra/PRUEBA_REDUNDANCIA_Y_ALERTAS.md](./infra/PRUEBA_REDUNDANCIA_Y_ALERTAS.md) — Evidencias de redundancia, Metricbeat en 5 VMs y alertas ([regulai_alertas.json](./infra/kibana/regulai_alertas.json)).
   - [infra/queries-elasticsearch.md](./infra/queries-elasticsearch.md) — Consultas complejas (`bool`, `fuzziness`, `highlight`, agregaciones).
   - [scraper/README.md](./scraper/README.md) — Scraper cortés, Prefect, Kafka/outbox, acceso a PostgreSQL (`psql`) y limpieza.
 - **Notebooks principales:**

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     es_api_key_history: SecretStr | None = None
     llm_timeout: int = Field(default=120, ge=1, le=300)
     es_ca: str = '/etc/regulai/ca.crt'
-    es_index: str = 'regulai-articulos'
+    es_index: str = 'regulai-articulos-v2'
     pg_host: str
     pg_port: int = 5432
     pg_user: str = 'regulai'
@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     vllm_base_url: str = 'http://localhost:8000/v1'
     vllm_model: str = 'Qwen/Qwen3.5-35B-A3B-GPTQ-Int4'
     vllm_api_key: SecretStr = SecretStr('local')
+    vlm_base_url: str = 'http://localhost:8001/v1'
+    vlm_model: str = 'Qwen/Qwen2.5-VL-7B-Instruct-AWQ'
+    vlm_api_key: SecretStr = SecretStr('local')
+    vlm_timeout: int = Field(default=120, ge=1, le=300)
+    uploads_dir: Path = ROOT / 'data' / 'uploads'
     embedding_model: str = 'intfloat/multilingual-e5-large-instruct'
     embedding_device: str = 'cpu'
     search_size: int = Field(default=6, ge=1, le=20)
@@ -62,6 +67,14 @@ def get_llm():
     s = get_settings()
     return OpenAI(base_url=s.vllm_base_url, api_key=s.vllm_api_key.get_secret_value(),
                   timeout=s.llm_timeout, max_retries=0)
+
+
+@lru_cache
+def get_vlm():
+    from openai import OpenAI
+    s = get_settings()
+    return OpenAI(base_url=s.vlm_base_url, api_key=s.vlm_api_key.get_secret_value(),
+                  timeout=s.vlm_timeout, max_retries=0)
 
 
 @lru_cache
