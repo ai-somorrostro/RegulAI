@@ -48,8 +48,8 @@ Logstash se ejecuta en `g3-logstash-kibana` (`192.168.136.195`) con dos configur
    - **Salida dinámica e idempotente:** en la fase `filter` asigna `[@metadata][target_index]` a `logs-regulai` (si trae tag `logs` o campo `log_level`) o `regulai-articulos` en caso contrario. Si el evento incluye `chunk_id` o `id`, lo guarda en `[@metadata][doc_id]` y lo pasa como `document_id` en el `output` de Elasticsearch para evitar duplicados.
 
 2. **`scraping.conf` (logs estructurados del scraper):**
-   - **Entrada:** lee `logs/scraping.log` (`SCRAPER_LOG_DIR`) con `sincedb_path => "/var/lib/logstash/sincedb_scraping"` y etiqueta `regulai_scraper`.
-   - **Filtros `grok` + `kv`:** `grok` extrae la cabecera fija (`ts`, `level`, `run_id`, `source`, `municipio`, `event`, y el resto en `kv_rest`); a continuación `kv` parsea los pares `clave=valor` opcionales (`url`, `status`, `bytes`, `duration_ms`, `items`, `msg`), `date` normaliza `@timestamp` y `mutate` convierte los campos numéricos a `integer`.
+   - **Transporte entre máquinas (`g3-gpu` → `g3-logstash-kibana`):** el scraper se ejecuta en `g3-gpu` y escribe en `logs/scraping.log`. Como Logstash corre en `g3-logstash-kibana`, ese archivo se sincroniza hacia `/var/log/regulai/scraping.log` en `g3-logstash-kibana` (mediante `rsync`/copia SSH incremental o Filebeat apuntando al puerto `5044`), donde Logstash lo lee de forma continua usando `sincedb_path => "/var/lib/logstash/sincedb_scraping"` y etiqueta `regulai_scraper`.
+   - **Filtros `grok` + `kv`:** `grok` extrae la cabecera fija (`ts`, `level`, `run_id`, `source`, `municipio`, `scraper_event`, y el resto en `kv_rest`); `scraper_event` evita colisionar con el objeto interno `event.original` que genera Logstash 8 (ECS), el cual se elimina con `remove_field`. A continuación `kv` parsea los pares `clave=valor` opcionales (`url`, `status`, `bytes`, `duration_ms`, `items`, `msg`), `date` normaliza `@timestamp` y `mutate` convierte los campos numéricos a `integer`.
    - **Salida dinámica:** indexa en índices diarios `scraping-log-%{+YYYY.MM.dd}` usando `ES_API_KEY_LOGSTASH` y TLS contra los 3 nodos de Elasticsearch.
 
 ---
