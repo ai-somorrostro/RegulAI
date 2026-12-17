@@ -14,22 +14,25 @@ from app.config import get_settings, get_vlm
 _VALID_ID = re.compile(r'^[a-zA-Z0-9_-]{8,64}$')
 _EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp')
 _MAX_VISION_SIDE = 1536
+_GRID_COLS = 12
+_GRID_ROWS = 8
+_CELL_RE = re.compile(r'^([A-Za-z]+)(\d+)$')
 
 _VLM_PROMPT = '''Analiza el plano o esquema técnico adjunto para responder a la consulta del usuario.
+La imagen tiene superpuesta una cuadrícula gris semitransparente con celdas A1..L8 (columnas A..L de izquierda a derecha, filas 1..8 de arriba a abajo).
 Responde ÚNICAMENTE con JSON válido con esta estructura exacta:
 {
-  "analisis": "Explicación clara y precisa de lo que se observa en el plano respecto a la consulta (incluyendo textos, cotas o símbolos legibles).",
+  "analisis": "Explicación clara y precisa de lo que se observa en el plano respecto a la consulta (incluyendo textos, cotas o símbolos legibles, sin mencionar la cuadrícula).",
   "elementos": [
     {
       "etiqueta": "Nombre corto del elemento o zona",
-      "bbox_norm": [x1, y1, x2, y2],
-      "punto_norm": [cx, cy]
+      "celdas": ["F2", "G2", "H2", "F3", "G3", "H3"]
     }
   ]
 }
-Reglas para coordenadas:
-- Usa coordenadas normalizadas enteras de 0 a 1000 respecto al ancho (x) y alto (y) de la imagen.
-- Incluye en "elementos" únicamente las zonas o elementos relevantes para la consulta o que puedan requerir anotación. Si no aplica ninguno, devuelve "elementos": [].'''
+Reglas para "celdas":
+- Lista TODAS las celdas de la cuadrícula que cubren el elemento o estancia completa (todo su ancho y todo su alto, incluyendo todas las filas que ocupa).
+- Si no aplica ningún elemento para marcar, devuelve "elementos": [].'''
 
 
 def _uploads_dir() -> Path:
@@ -86,17 +89,96 @@ def _norm_to_px_point(coords, width: int, height: int) -> list[int] | None:
             _clamp(round(y * height / 1000), 0, height - 1)]
 
 
-def _encode_for_vlm(path: Path) -> tuple[str, int, int]:
-    """Abre la imagen, guarda dimensiones originales y reescala si supera _MAX_VISION_SIDE."""
+def _scale_px_bbox(coords, sent_w: int, sent_h: int, orig_w: int, orig_h: int) -> list[int] | None:
+    if not isinstance(coords, (list, tuple)) or len(coords) != 4:
+        return None
+    x1, y1, x2, y2 = [float(c) for c in coords]
+    sx, sy = orig_w / max(1, sent_w), orig_h / max(1, sent_h)
+    return [
+        _clamp(round(min(x1, x2) * sx), 0, orig_w - 1),
+        _clamp(round(min(y1, y2) * sy), 0, orig_h - 1),
+        _clamp(round(max(x1, x2) * sx), 0, orig_w - 1),
+        _clamp(round(max(y1, y2) * sy), 0, orig_h - 1),
+    ]
+
+
+def _scale_px_point(coords, sent_w: int, sent_h: int, orig_w: int, orig_h: int) -> list[int] | None:
+    if not isinstance(coords, (list, tuple)) or len(coords) != 2:
+        return None
+    x, y = [float(c) for c in coords]
+    return [
+        _clamp(round(x * orig_w / max(1, sent_w)), 0, orig_w - 1),
+        _clamp(round(y * orig_h / max(1, sent_h)), 0, orig_h - 1),
+    ]
+
+
+def _parse_cell(cell: str) -> tuple[int, int] | None:
+    m = _CELL_RE.fullmatch(str(cell or '').strip())
+    if not m:
+        return None
+    col = ord(m.group(1).upper()[0]) - ord('A')
+    row = int(m.group(2)) - 1
+    if not (0 <= col < _GRID_COLS and 0 <= row < _GRID_ROWS):
+        return None
+    return col, row
+
+
+def _cells_to_bbox(celdas, width: int, height: int) -> list[int] | None:
+    """Convierte una lista de celdas ['F2', 'G2', 'F3', 'G3'] o 'F2:G3' a [x1, y1, x2, y2]."""
+    if isinstance(celdas, str):
+        celdas = [c.strip() for c in re.split(r'[:,;\s]+', celdas) if c.strip()]
+    if not isinstance(celdas, (list, tuple)) or not celdas:
+        return None
+    parsed = [p for c in celdas if (p := _parse_cell(c)) is not None]
+    if not parsed:
+        return None
+    c1 = min(p[0] for p in parsed)
+    r1 = min(p[1] for p in parsed)
+    c2 = max(p[0] for p in parsed)
+    r2 = max(p[1] for p in parsed)
+    cw, ch = width / _GRID_COLS, height / _GRID_ROWS
+    return [
+        _clamp(round(c1 * cw), 0, width - 1),
+        _clamp(round(r1 * ch), 0, height - 1),
+        _clamp(round((c2 + 1) * cw), 0, width - 1),
+        _clamp(round((r2 + 1) * ch), 0, height - 1),
+    ]
+
+
+def _overlay_grid(img: Image.Image) -> Image.Image:
+    """Superpone una cuadrícula gris semitransparente A1..L8 solo sobre la copia enviada al VLM."""
+    base = img.convert('RGBA')
+    w, h = base.size
+    overlay = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    cw, ch = w / _GRID_COLS, h / _GRID_ROWS
+    font = _load_font(max(14, round(min(cw, ch) * 0.22)))
+    for c in range(1, _GRID_COLS):
+        x = round(c * cw)
+        draw.line([(x, 0), (x, h)], fill=(120, 120, 120, 95), width=1)
+    for r in range(1, _GRID_ROWS):
+        y = round(r * ch)
+        draw.line([(0, y), (w, y)], fill=(120, 120, 120, 95), width=1)
+    for r in range(_GRID_ROWS):
+        for c in range(_GRID_COLS):
+            draw.text((round(c * cw) + 5, round(r * ch) + 4), f'{chr(65 + c)}{r + 1}',
+                      fill=(90, 90, 90, 175), font=font)
+    return Image.alpha_composite(base, overlay).convert('RGB')
+
+
+def _encode_for_vlm(path: Path) -> tuple[str, int, int, int, int]:
+    """Abre la imagen, reescala si supera _MAX_VISION_SIDE y añade cuadrícula A1..L8."""
     with Image.open(path) as img:
         orig_w, orig_h = img.size
         rgb = img.convert('RGB')
         if max(orig_w, orig_h) > _MAX_VISION_SIDE:
             rgb.thumbnail((_MAX_VISION_SIDE, _MAX_VISION_SIDE), Image.Resampling.LANCZOS)
+        sent_w, sent_h = rgb.size
+        gridded = _overlay_grid(rgb)
         buf = BytesIO()
-        rgb.save(buf, format='JPEG', quality=90)
+        gridded.save(buf, format='PNG')
         b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-    return f'data:image/jpeg;base64,{b64}', orig_w, orig_h
+    return f'data:image/png;base64,{b64}', orig_w, orig_h, sent_w, sent_h
 
 
 def analizar_plano(image_id: str, pregunta: str) -> dict:
@@ -105,14 +187,14 @@ def analizar_plano(image_id: str, pregunta: str) -> dict:
     if not pregunta:
         raise ValueError('La pregunta sobre el plano no puede estar vacía')
     path = resolver_imagen(image_id)
-    data_url, orig_w, orig_h = _encode_for_vlm(path)
+    data_url, orig_w, orig_h, sent_w, sent_h = _encode_for_vlm(path)
     settings = get_settings()
     completion = get_vlm().chat.completions.create(
         model=settings.vlm_model,
         messages=[
             {'role': 'system', 'content': _VLM_PROMPT},
             {'role': 'user', 'content': [
-                {'type': 'text', 'text': f'Consulta sobre el plano ({orig_w}x{orig_h} px): {pregunta}'},
+                {'type': 'text', 'text': f'Imagen de {sent_w}x{sent_h} píxeles. Consulta: {pregunta}'},
                 {'type': 'image_url', 'image_url': {'url': data_url}},
             ]},
         ],
@@ -124,8 +206,17 @@ def analizar_plano(image_id: str, pregunta: str) -> dict:
     for item in (parsed.get('elementos') or [])[:20]:
         if not isinstance(item, dict):
             continue
-        bbox_px = _norm_to_px_bbox(item.get('bbox_norm'), orig_w, orig_h)
-        punto_px = _norm_to_px_point(item.get('punto_norm'), orig_w, orig_h)
+        bbox_px = _cells_to_bbox(item.get('celdas'), orig_w, orig_h)
+        if bbox_px is None:
+            raw_bbox = item.get('bbox_2d') if item.get('bbox_2d') is not None else item.get('bbox_px')
+            if raw_bbox is not None:
+                bbox_px = _scale_px_bbox(raw_bbox, sent_w, sent_h, orig_w, orig_h)
+            else:
+                bbox_px = _norm_to_px_bbox(item.get('bbox_norm'), orig_w, orig_h)
+        if item.get('punto_px') is not None:
+            punto_px = _scale_px_point(item.get('punto_px'), sent_w, sent_h, orig_w, orig_h)
+        else:
+            punto_px = _norm_to_px_point(item.get('punto_norm'), orig_w, orig_h)
         if not punto_px and bbox_px:
             punto_px = [(bbox_px[0] + bbox_px[2]) // 2, (bbox_px[1] + bbox_px[3]) // 2]
         elementos.append({
